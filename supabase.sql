@@ -128,3 +128,61 @@ begin
   return new;
 end $$;
 create trigger aproximar before insert on public.animales for each row execute function public.aproximar_perdidos();
+
+-- ===== Avisos sin cuenta: correo opcional (privado) y cola de notificaciones =====
+-- El correo NO se agrega a los permisos de lectura: nunca es público.
+alter table public.animales add column email text
+  check (email is null or (char_length(email) <= 120 and email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'));
+grant insert (email) on public.animales to anon;
+
+create table public.notificaciones (
+  id bigint generated always as identity primary key,
+  animal_id bigint not null references public.animales(id) on delete cascade,
+  canal text not null check (canal in ('email','whatsapp')),
+  destino text not null,
+  asunto text not null,
+  mensaje text not null,
+  creado timestamptz not null default now(),
+  enviado timestamptz,
+  error text
+);
+alter table public.notificaciones enable row level security;
+revoke all on public.notificaciones from anon, authenticated;
+
+-- Encola un aviso al recibir el reporte, al publicarlo y cada vez que cambia de estado.
+-- Va al correo si lo dejaron; si no, al WhatsApp del celular del reporte.
+create function public.encolar_aviso() returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  asunto text; texto text;
+  que text := lower(new.especie) || ' en ' || new.domicilio;
+begin
+  if tg_op = 'INSERT' then
+    asunto := 'Recibimos tu reporte';
+    texto := 'Recibimos tu reporte de ' || que || '. Te avisamos cuando esté publicado.';
+  elsif new.aprobado and not old.aprobado then
+    asunto := 'Tu reporte ya está publicado';
+    texto := 'Tu reporte de ' || que || ' ya se ve en el mapa.';
+  elsif new.estado is distinct from old.estado then
+    asunto := 'Tu reporte cambió de estado';
+    texto := 'El estado de tu reporte de ' || que || ' ahora es: ' || new.estado || '.';
+  else
+    return new;
+  end if;
+  texto := texto || ' Para verlo o actualizarlo (sin cuenta): https://idekamaa.github.io/rescate-animal-formosa/?r=' || new.clave;
+  insert into public.notificaciones (animal_id, canal, destino, asunto, mensaje)
+  values (new.id, case when new.email is null then 'whatsapp' else 'email' end,
+          coalesce(new.email, '549' || new.telefono), asunto, texto);
+  return new;
+end $$;
+create trigger avisar after insert or update on public.animales for each row execute function public.encolar_aviso();
+revoke execute on function public.encolar_aviso() from public, anon, authenticated;
+
+-- Recordatorio cada 24 h a quien tiene un "Pendiente de rescate" sin confirmar.
+-- Requiere la extensión pg_cron (Database > Extensions). Descomentar para activarlo:
+-- select cron.schedule('recordar-pendientes', '0 12 * * *', $$
+--   insert into public.notificaciones (animal_id, canal, destino, asunto, mensaje)
+--   select id, case when email is null then 'whatsapp' else 'email' end, coalesce(email, '549' || telefono),
+--     '¿Sigue pendiente de rescate?',
+--     '¿El ' || lower(especie) || ' de ' || domicilio || ' sigue pendiente? Confirmá o actualizá el estado: https://idekamaa.github.io/rescate-animal-formosa/?r=' || clave
+--   from public.animales where estado = 'Pendiente de rescate' and actualizado < now() - interval '24 hours';
+-- $$);

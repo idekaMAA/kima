@@ -20,6 +20,19 @@ Cualquiera puede subir fotos al almacenamiento: revisalo cada tanto.
 
 ## Mis reportes
 Cada reporte tiene una clave privada guardada en el dispositivo (y en el enlace privado). Con ella se puede cambiar el estado sin cuenta.
-Los avisos aparecen solo al abrir la página; todavía no hay notificaciones al celular.
+Además de los avisos al abrir la página, cada reporte recibe notificaciones (sin cuenta ni contraseña).
 
 Cada reporte guarda su historial de estados y un contador aproximado de aperturas. El recordatorio de pendientes es cada 24 h.
+
+## Notificaciones (sin registro)
+Al publicar se pide un correo **opcional**. Los avisos (reporte recibido, publicado y cada cambio de estado) van al correo; si no hay correo, al WhatsApp del celular del reporte. Cada aviso incluye el enlace privado para ver o actualizar el reporte desde cualquier dispositivo. El correo nunca es público.
+
+Para activarlo (una sola vez):
+1. Ejecutá en SQL Editor el último bloque de `supabase.sql` ("Avisos sin cuenta"). Hasta entonces la página funciona igual, pero sin guardar el correo.
+2. Creá una cuenta gratis en [Resend](https://resend.com), verificá un dominio y copiá la API key.
+3. Publicá la función: `supabase functions deploy avisar --no-verify-jwt` y cargá los secretos `AVISOS_SECRETO`, `RESEND_API_KEY` y `AVISOS_REMITENTE` (detalle en `supabase/functions/avisar/index.ts`).
+4. Database > Webhooks > nuevo: tabla `notificaciones`, evento INSERT, tipo Supabase Edge Function `avisar`, con el encabezado `x-secreto` = tu `AVISOS_SECRETO`.
+5. WhatsApp es opcional: necesita WhatsApp Cloud API de Meta con una plantilla aprobada (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_PLANTILLA`). Sin eso, los avisos por WhatsApp quedan en la tabla `notificaciones` con el error, para mandarlos a mano.
+
+## Mapa
+Mapas base de CARTO (Voyager en modo claro, Dark Matter en modo oscuro) con datos de OpenStreetMap; gratis para proyectos sin fines de lucro.
