@@ -63,8 +63,10 @@ nav{display:flex;justify-content:space-around;align-items:center;padding:6px 6px
 nav button{border:0;border-radius:99px;padding:8px 12px;font-size:.82rem;color:var(--texto2);background:none}
 nav button[aria-pressed=true]{background:var(--suave);color:var(--acento)}
 nav #publicar{background:var(--acento);color:var(--sobre);font-weight:600;box-shadow:var(--sombra)}
-.mio{border:1px solid var(--borde);border-radius:16px;padding:12px;margin-bottom:10px}
-.mio select{margin:6px 0}
+.mio,.editar{border:1px solid var(--borde);border-radius:16px;padding:12px;margin-bottom:10px}
+.editar{background:var(--suave);border-color:transparent;margin-top:12px}
+.mio select,.editar select{margin:8px 0}
+.editar .ok{margin:8px 0 0;font-size:.85rem;font-weight:500;color:var(--acento)}
 details{font-size:.85rem;margin:6px 0;color:var(--texto2)}
 details ul{padding-left:18px;margin:4px 0}
 dialog{border:0;border-radius:28px;padding:22px;width:min(560px,94vw);max-height:92vh;color:var(--texto);background:var(--panel);box-shadow:0 8px 24px #0005}
@@ -252,7 +254,7 @@ function pintar(){
     t.innerHTML=(f?`<img src="${esc(f)}" alt="Foto: ${esc(a.especie)}" loading="lazy">`:`<span class="sinfoto">🐾</span>`)+
       `<div class="info">${etiqueta(a)}<h2>${esc(a.especie)} · ${esc(a.domicilio)}</h2>${confirmado(a)}<p>${esc(a.descripcion)}</p>
       <div class="tags"><span>${esc(a.tamano)}</span><span>Sexo: ${esc(a.sexo)}</span><span>📅 ${fechaLinda(esc(a.fecha))}</span></div>
-      <div class="botones"><button class="detalle">Ver ficha</button><button class="enmapa">📍 Mapa</button><a class="btn principal" target="_blank" rel="noopener" href="${esc(wa(a))}">WhatsApp</a></div></div>`;
+      <div class="botones"><button class="detalle">${miClaveDe(a)?"✏️ Editar / Ficha":"Ver ficha"}</button><button class="enmapa">📍 Mapa</button><a class="btn principal" target="_blank" rel="noopener" href="${esc(wa(a))}">WhatsApp</a></div></div>`;
     t.querySelector(".detalle").onclick=()=>ver(a);
     t.querySelector(".enmapa").onclick=()=>{vista(false);mapa.jumpTo({center:[a.lng,a.lat],zoom:16})};
     $("#lista").append(t);
@@ -281,47 +283,55 @@ $("#fDesde").onchange=pintar;
 // ---- Mis reportes: la clave de cada uno queda guardada en este dispositivo ----
 const LLAVE=DEMO?"misDemo":"misReportes";
 const misLeer=()=>{try{return JSON.parse(localStorage.getItem(LLAVE))||[]}catch{return[]}};
-const misGuardar=l=>{try{localStorage.setItem(LLAVE,JSON.stringify(l))}catch{}};
+const misGuardar=l=>{try{localStorage.setItem(LLAVE,JSON.stringify(l))}catch{}actualizarBotonMios()};
+const actualizarBotonMios=()=>{const n=misLeer().length;$("#vMios").textContent=n?`📋 Mis reportes (${n})`:"📋 Mis reportes"};
+const miClaveDe=a=>{const m=misLeer().find(x=>(a.id!=null&&x.id===a.id)||(a.clave&&x.clave===a.clave));return m?m.clave:null};
+const opcionesEstado=st=>{const o=st===PERDIDO?[PERDIDO,REUNIDO]:Object.keys(ESTADOS).filter(e=>e!==PERDIDO);if(!o.includes(st))o.unshift(st);return o};
 const horas=f=>Math.floor((Date.now()-new Date(f))/36e5);
 const hace=f=>{const h=horas(f);return h<1?"hace menos de 1 hora":h<24?`hace ${h} h`:`hace ${Math.floor(h/24)} días`};
 const PENDIENTE="Pendiente de rescate",VENCE=24; // horas sin confirmar un pendiente
 const confirmado=a=>a.estado===PENDIENTE&&a.actualizado?`<p>${horas(a.actualizado)>=VENCE?"⚠️ ":""}Confirmado ${hace(a.actualizado)}. Llamá antes de ir.</p>`:"";
 
 async function misDatos(){
-  const out=[];
-  for(const m of misLeer()){
+  const out=[],guardados=misLeer();let cambio=false;
+  for(const m of guardados){
     if(!db){const a=demo.leer().find(x=>x.clave===m.clave);if(a)out.push({...a,aprobado:true,clave:m.clave});continue}
     const{data}=await db.rpc("mi_reporte",{p_clave:m.clave});
-    if(data&&data[0])out.push({...data[0],clave:m.clave});
+    if(data&&data[0]){if(m.id!==data[0].id){m.id=data[0].id;cambio=true}out.push({...data[0],clave:m.clave})}
   }
+  if(cambio)misGuardar(guardados);
   return out;
 }
-async function cambiar(clave,estado){
+async function cambiar(clave,estado,refrescarMios=true){
   if(db){
     const{data,error}=await db.rpc("actualizar_estado",{p_clave:clave,p_estado:estado});
-    if(error||!data)return alert("No se pudo actualizar. Probá de nuevo.");
+    if(error||!data){alert("No se pudo actualizar. Probá de nuevo.");return false}
   }else{
     const l=demo.leer(),a=l.find(x=>x.clave===clave);
     if(a){const ahora=new Date().toISOString();if(a.estado!==estado)(a.historial||=[]).push({estado,fecha:ahora});a.estado=estado;a.actualizado=ahora;demo.guardar(l)}
   }
-  await cargar();await verMios();
+  await cargar();
+  aviso("✅ Estado actualizado.");
+  if(refrescarMios)await verMios();
+  return true;
 }
 async function verMios(){
-  const l=await misDatos(),caja=$("#misLista");
-  caja.innerHTML=l.length?"":"<p>Todavía no publicaste nada desde este dispositivo.</p>";
+  const caja=$("#misLista");
+  caja.innerHTML="<p>Cargando tus reportes…</p>";
+  if(!$("#mios").open)$("#mios").showModal();
+  const l=await misDatos();
+  caja.innerHTML=l.length?"":"<p>Todavía no publicaste nada desde este dispositivo. Si publicaste desde otro celular, abrí el enlace privado que recibiste.</p>";
   for(const a of l){
     const d=document.createElement("div");d.className="mio";
-    const opciones=a.estado===PERDIDO?[PERDIDO,REUNIDO]:Object.keys(ESTADOS).filter(e=>e!==PERDIDO);
-    if(!opciones.includes(a.estado))opciones.unshift(a.estado);
+    const opciones=opcionesEstado(a.estado);
     const enlace=location.origin+location.pathname+"?r="+a.clave+(DEMO?"&demo":"");
     d.innerHTML=`<b>${esc(a.especie)}</b> · ${esc(a.domicilio)}<br><small>${a.aprobado?"✅ Publicado":"⏳ Esperando revisión"} · actualizado ${hace(a.actualizado)}${db?` · 👀 ${a.vistas||0} aperturas`:""}</small>${necesita(a)?"<p>⚠️ Necesita actualización</p>":""}${await trazabilidad(a)}
       <select aria-label="Estado">${opciones.map(e=>`<option${e===a.estado?" selected":""}>${e}</option>`).join("")}</select>
       <button class="principal">Guardar / confirmar estado</button>
       <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Mi enlace privado para actualizar el reporte: "+enlace)}">Guardar enlace privado</a>`;
-    d.querySelector("button").onclick=()=>cambiar(a.clave,d.querySelector("select").value);
+    d.querySelector("button").onclick=async ev=>{ev.target.disabled=true;ev.target.textContent="Guardando…";await cambiar(a.clave,d.querySelector("select").value,true)};
     caja.append(d);
   }
-  if(!$("#mios").open)$("#mios").showModal();
 }
 const fechaHora=f=>new Date(f).toLocaleString("es-AR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 const necesita=a=>a.estado!==REUNIDO&&horas(a.actualizado)>=(a.estado===PENDIENTE?VENCE:24*7);
@@ -348,6 +358,7 @@ function contarVista(a){
 }
 // Avisos al abrir la página: reporte recién publicado o pendiente sin confirmar.
 async function avisos(){
+  actualizarBotonMios();
   const l=await misDatos(),guardados=misLeer();
   let abrirLista=false;const textos=[];
   for(const a of l){
@@ -369,13 +380,31 @@ async function ver(a){
   const busca=a.estado===PERDIDO;
   const msg=encodeURIComponent(`Hola, vi en Rescate Animal Formosa el aviso de un ${a.especie.toLowerCase()} ${busca?"perdido":"encontrado"} en ${a.domicilio}.`);
   const lugar=imgs(a.fotos_lugar);
+  const clave=miClaveDe(a);
+  const editor=clave?`<div class="editar"><b>✏️ Editar estado de tu reporte</b>
+    <select id="editEstado" aria-label="Nuevo estado">${opcionesEstado(a.estado).map(e=>`<option${e===a.estado?" selected":""}>${e}</option>`).join("")}</select>
+    <button type="button" class="principal" id="btnEditEstado">Guardar estado</button>
+    <p class="ok" id="okEditEstado" hidden>✅ Estado actualizado.</p></div>`:"";
   $("#ficha").innerHTML=`<h2>${esc(a.especie)} ${etiqueta(a)}</h2>
   <div class="galeria">${imgs(a.fotos_animal)}</div>
   ${confirmado(a)}<p>${esc(a.descripcion)}</p>
   <p><b>Sexo:</b> ${esc(a.sexo)} · <b>Tamaño:</b> ${esc(a.tamano)}<br><b>${busca?"Se perdió en":"Encontrado en"}:</b> ${esc(a.domicilio)}<br><b>Fecha:</b> ${fechaLinda(esc(a.fecha))}<br><b>${busca?"Lo busca":"Contacto"}:</b> ${esc(a.nombre)}</p>
   ${lugar?`<h3>Lugar</h3><div class="galeria">${lugar}</div>`:""}
+  ${editor}
   <div class="acciones"><button onclick="ficha.close()">Cerrar</button><a class="btn" href="tel:+${tel}">Llamar</a><a class="btn principal" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${msg}">WhatsApp</a></div>`;
-  $("#ficha").showModal();
+  if(clave){
+    $("#btnEditEstado").onclick=async()=>{
+      const btn=$("#btnEditEstado"),nuevo=$("#editEstado").value;
+      btn.disabled=true;btn.textContent="Guardando…";
+      const ok=await cambiar(clave,nuevo,false);
+      if(ok){
+        const actualizado=animales.find(x=>(a.id!=null&&x.id===a.id)||(a.clave&&x.clave===a.clave));
+        if(actualizado){await ver(actualizado);$("#okEditEstado").hidden=false;return}
+      }
+      btn.disabled=false;btn.textContent="Guardar estado";
+    };
+  }
+  if(!$("#ficha").open)$("#ficha").showModal();
   const t=await trazabilidad(a);
   $("#ficha .acciones").insertAdjacentHTML("beforebegin",t);
 }
@@ -454,6 +483,7 @@ $("#form").onsubmit=async e=>{
       reg.creado=reg.publicado=reg.actualizado=new Date().toISOString();reg.historial=[{estado:reg.estado,fecha:reg.creado}];const l=demo.leer();l.unshift(reg);demo.guardar(l);await cargar();
     }
     misGuardar([...misLeer(),{clave:reg.clave,esperando:!!db}]);
+    if(db)misDatos();
     $("#alta").close();
   }catch(x){console.error(x);err("No se pudo guardar. Revisá la conexión o probá con menos fotos.")}
   finally{$("#enviar").disabled=false;$("#enviar").textContent="Enviar"}
