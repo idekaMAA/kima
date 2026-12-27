@@ -23,16 +23,17 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acento);outline-
 body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
 #barra{position:absolute;top:0;left:0;right:0;z-index:1000;padding:12px 12px 0;display:flex;flex-direction:column;gap:10px;pointer-events:none}
 #barra>*{pointer-events:auto}
-.ico{width:1.1em;height:1.1em;flex:none;display:inline-block;vertical-align:-.18em}
+.ico{width:1.3em;height:1.3em;flex:none;display:inline-block;vertical-align:-.22em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .busca{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:99px;padding:3px 6px 3px 16px;box-shadow:var(--sombra)}
 .busca .logo{display:grid;place-items:center;color:var(--acento)}
-.busca .logo .ico{width:20px;height:20px}
+.busca .logo .ico{width:24px;height:24px}
 #buscar{border:0;background:none;padding:10px 4px;outline:0}
 #tema{flex:none;border:0;width:40px;height:40px;padding:0;border-radius:50%;background:var(--suave);color:var(--texto);display:grid;place-items:center}
-#tema .ico{width:19px;height:19px}
+#tema .ico{width:22px;height:22px}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:-4px -12px;padding:4px 12px 6px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;gap:6px;align-items:center;border:0;border-radius:99px;padding:7px 14px;font-size:.85rem;font-weight:500;color:var(--texto);background:var(--panel);box-shadow:var(--sombra);width:auto;margin:0}
+.chip .ico{width:18px;height:18px}
 .chip i{width:10px;height:10px;border-radius:50%}
 .chip[aria-pressed=true]{background:var(--suave);color:var(--acento)}
 #aviso{background:var(--nota);border-radius:12px;padding:8px 14px;font-size:.82rem;box-shadow:var(--sombra)}
@@ -49,7 +50,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 #lista{overflow-y:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:16px;scroll-snap-type:y proximity}
 .tarjeta{flex:none;position:relative;width:min(420px,100%);height:min(560px,100%);border-radius:24px;overflow:hidden;background:var(--panel);box-shadow:var(--sombra);scroll-snap-align:start}
 .tarjeta>img,.tarjeta>.sinfoto{width:100%;height:100%;object-fit:cover;display:grid;place-items:center}
-.tarjeta>.sinfoto .ico{width:64px;height:64px;color:var(--texto2);opacity:.45}
+.tarjeta>.sinfoto .ico{width:72px;height:72px;color:var(--texto2);opacity:.45}
 .tarjeta .info{position:absolute;inset:auto 0 0;padding:60px 16px 14px;color:#fff;background:linear-gradient(transparent,#000d 45%)}
 .tarjeta h2{margin:6px 0 0;font-size:1.3rem}
 .tarjeta p{margin:2px 0 8px;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -58,15 +59,16 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .botones{display:flex;gap:10px;justify-content:center;margin-top:12px}
 .botones .btn,.botones button,#gps,nav button{display:inline-flex;align-items:center;gap:6px}
 .botones .btn,.botones button{border-radius:99px;border:0}
-.estado{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:500}
+.estado{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 11px;font-size:.82rem;font-weight:500}
 .marca{display:flex;flex-direction:column;align-items:center;cursor:pointer}
-.pin{width:36px;height:36px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:2px solid #fff;display:grid;place-items:center;box-shadow:0 3px 8px #0006}
+.pin{width:40px;height:40px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:2px solid #fff;display:grid;place-items:center;box-shadow:0 3px 8px #0006}
 .pin b{transform:rotate(45deg);display:grid;place-items:center}
-.pin .ico{width:18px;height:18px}
+.pin .ico{width:22px;height:22px}
 .rotulo{margin-top:6px;background:var(--panel);color:var(--texto);border-radius:99px;box-shadow:var(--sombra);font-weight:500;font-size:.75rem;padding:2px 8px;white-space:nowrap}
 .fecha input{border:0;padding:0;width:auto;font-size:.85rem;background:none;color:inherit}
 nav{display:flex;justify-content:space-around;align-items:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--panel);box-shadow:0 -1px 3px #3c404322;z-index:1001}
 nav button{border:0;border-radius:99px;padding:8px 12px;font-size:.82rem;color:var(--texto2);background:none}
+nav button .ico{width:20px;height:20px}
 nav button[aria-pressed=true]{background:var(--suave);color:var(--acento)}
 nav #publicar{background:var(--acento);color:var(--sobre);font-weight:600;box-shadow:var(--sombra)}
 .mio,.editar{border:1px solid var(--borde);border-radius:16px;padding:12px;margin-bottom:10px}
@@ -155,30 +157,9 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 <script src="config.js"></script>
 <script>
 const CENTRO=[-26.1775,-58.1781],CENTRO_ML=[-58.1781,-26.1775];
-// Íconos SVG minimalistas (trazo limpio de 24×24, heredan color actual).
-const ICONS={
-  huella:'<circle cx="11" cy="5.5" r="1.7"/><circle cx="16.5" cy="8" r="1.6"/><circle cx="6.5" cy="9" r="1.6"/><circle cx="18.5" cy="13.5" r="1.5"/><path d="M9.5 14c-1.8 1-3 2.7-2.5 4.4.4 1.3 1.7 1.8 3.2 1.5l1.8-.3 1.8.3c1.5.3 2.8-.2 3.2-1.5.5-1.7-.7-3.4-2.5-4.4a3 3 0 0 0-5 0z"/>',
-  lupa:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
-  alerta:'<path d="M12 5v9"/><circle cx="12" cy="18.5" r="1.1" fill="currentColor" stroke="none"/>',
-  casa:'<path d="M3 11.5 12 4l9 7.5"/><path d="M6 10v9h12v-9"/>',
-  refugio:'<path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M12 16.5s-3-1.9-3-3.7a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.8-3 3.7-3 3.7z"/>',
-  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
-  perro:'<path d="M7 9.5V7c0-1.5-2-2.5-3-1.5S2.5 10 4 11.5l1.5 1"/><path d="M17 9.5V7c0-1.5 2-2.5 3-1.5s1.5 4.5 0 6l-1.5 1"/><path d="M6 10.5c0-3 2.5-5 6-5s6 2 6 5v3c0 3.2-2.7 5.5-6 5.5s-6-2.3-6-5.5z"/><circle cx="9.5" cy="11.5" r=".8" fill="currentColor" stroke="none"/><circle cx="14.5" cy="11.5" r=".8" fill="currentColor" stroke="none"/><path d="M11 14.5h2l-1 1.2z"/>',
-  gato:'<path d="M5 12V5l4 3h6l4-3v7c0 4-3 7-7 7s-7-3-7-7z"/><circle cx="9.5" cy="12" r=".8" fill="currentColor" stroke="none"/><circle cx="14.5" cy="12" r=".8" fill="currentColor" stroke="none"/><path d="M11 14.5h2l-1 1z"/>',
-  calendario:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
-  mapa:'<path d="m3 6.5 6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
-  feed:'<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 15l4.5-4.5L13 15l3-3 4 4"/><circle cx="9" cy="8.5" r="1.2"/>',
-  lista:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/>',
-  mas:'<path d="M12 5v14M5 12h14"/>',
-  pin:'<path d="M12 21s6.5-5.7 6.5-11a6.5 6.5 0 1 0-13 0c0 5.3 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.2"/>',
-  sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
-  luna:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-  editar:'<path d="M15.5 4.5 19.5 8.5 8 20H4v-4z"/>',
-  aviso:'<path d="M12 3.5 21 19.5H3z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/>',
-  reloj:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  ojo:'<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>'
-};
-const ico=k=>ICONS[k]?`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`:"";
+// Íconos SVG minimalistas (archivos individuales en la carpeta iconos/).
+const ICONS=new Set(["huella","lupa","alerta","casa","refugio","check","perro","gato","calendario","mapa","feed","lista","mas","pin","sol","luna","editar","aviso","reloj","ojo"]);
+const ico=k=>ICONS.has(k)?`<span class="ico" style="--i:url('iconos/${k}.svg')" aria-hidden="true"></span>`:"";
 document.querySelectorAll("[data-ico]").forEach(el=>el.insertAdjacentHTML("afterbegin",ico(el.dataset.ico)));
 
 // color, ícono y color del texto de cada estado
