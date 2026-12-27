@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rescate Animal Formosa</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--verde:#1f7a54;--fondo:#f6f8f5;--texto:#17231d;--borde:#dbe3dd}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--fondo);color:var(--texto)}
+header{background:var(--verde);color:#fff;padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+h1{font-size:1.15rem;margin:0}
+button,.btn{font:inherit;border:1px solid var(--borde);background:#fff;color:var(--texto);border-radius:10px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+.principal{background:var(--verde);color:#fff;border-color:var(--verde);font-weight:600}
+header .principal{background:#fff;color:var(--verde)}
+#aviso{background:#fff4d6;padding:8px 16px;font-size:.9rem}
+#filtros{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px}
+input,select,textarea{font:inherit;padding:9px;border:1px solid var(--borde);border-radius:8px;background:#fff;color:inherit;width:100%}
+#filtros select,#filtros input{width:auto;flex:1 1 140px}
+#mapa{height:58vh;min-height:320px}
+#lista{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));padding:16px}
+.tarjeta{text-align:left;padding:0;overflow:hidden}
+.tarjeta img,.tarjeta .sinfoto{width:100%;height:150px;object-fit:cover;display:grid;place-items:center;background:#e6ede8;font-size:3rem}
+.tarjeta div.info{padding:10px}
+.estado{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.8rem;color:#fff}
+.huella{width:34px;height:34px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;box-shadow:0 2px 6px #0006}
+dialog{border:0;border-radius:14px;padding:18px;width:min(560px,94vw);max-height:92vh;color:var(--texto)}
+dialog::backdrop{background:#0008}
+.galeria{display:flex;gap:8px;overflow-x:auto}
+.galeria img{height:180px;border-radius:10px}
+label{display:block;margin-top:10px;font-weight:600;font-size:.92rem}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#mini{height:220px;border-radius:10px;margin-top:6px}
+.check{display:flex;gap:8px;font-weight:400}
+.check input{width:auto}
+.acciones{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+#error{color:#b42318;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐾 Rescate Animal Formosa</h1>
+  <button class="principal" id="nuevo">+ Registrar rescate</button>
+</header>
+<div id="aviso" hidden></div>
+<div id="filtros">
+  <select id="fEspecie" aria-label="Especie"><option value="">Todas las especies</option><option>Perro</option><option>Gato</option><option>Otro</option></select>
+  <select id="fEstado" aria-label="Estado"><option value="">Todos los estados</option></select>
+  <input type="date" id="fDesde" aria-label="Encontrados desde">
+</div>
+<div id="mapa"></div>
+<main id="lista"></main>
+
+<dialog id="ficha"></dialog>
+
+<dialog id="alta">
+<form id="form">
+  <h2>Registrar rescate</h2>
+  <div class="dos">
+    <label>Especie<select name="especie"><option>Perro</option><option>Gato</option><option>Otro</option></select></label>
+    <label>Sexo<select name="sexo"><option>No sé</option><option>Macho</option><option>Hembra</option></select></label>
+    <label>Tamaño<select name="tamano"><option>Chico</option><option selected>Mediano</option><option>Grande</option></select></label>
+    <label>Estado<select name="estado" id="estado"></select></label>
+  </div>
+  <label>Descripción<textarea name="descripcion" rows="3" minlength="5" maxlength="600" required placeholder="Color, edad aproximada, collar, cómo estaba…"></textarea></label>
+  <label>Fotos del animal (1 a 4)<input type="file" id="fotosAnimal" accept="image/*" multiple required></label>
+  <label>Fotos del lugar (hasta 4)<input type="file" id="fotosLugar" accept="image/*" multiple></label>
+  <label>Dónde se lo encontró (dirección y barrio)<input name="domicilio" minlength="3" maxlength="200" required></label>
+  <label>Fecha del rescate<input type="date" name="fecha" required></label>
+  <label>Tocá el mapa para marcar el punto exacto</label>
+  <button type="button" id="gps">📍 Usar mi ubicación</button>
+  <div id="mini"></div>
+  <label>Tu nombre<input name="nombre" minlength="2" maxlength="80" required></label>
+  <label>Celular (característica sin 0 y número sin 15)<input name="telefono" inputmode="numeric" placeholder="3704123456" required></label>
+  <label class="check"><input type="checkbox" required> Acepto que mi nombre, mi número y el lugar del hallazgo se vean públicamente.</label>
+  <p id="error" role="alert"></p>
+  <div class="acciones"><button type="button" id="cancelar">Cancelar</button><button class="principal" id="enviar">Enviar</button></div>
+</form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const CENTRO=[-26.1775,-58.1781];
+const ESTADOS={"Pendiente de rescate":"#c2410c","Rescatado":"#1f7a54","En tratamiento":"#7c3aed","En adopción":"#1d4ed8","Adoptado":"#64748b"};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const C=window.CONFIG||{};
+const db=C.SUPABASE_URL&&C.SUPABASE_ANON_KEY?supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY):null;
+let animales=[],punto=null,pin=null,mini=null;
+
+const capa=()=>L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
+const mapa=L.map("mapa").setView(CENTRO,13);capa().addTo(mapa);
+const marcas=L.layerGroup().addTo(mapa);
+
+for(const e in ESTADOS){$("#fEstado").add(new Option(e));$("#estado").add(new Option(e,e,e==="Rescatado",e==="Rescatado"))}
+
+function aviso(t){$("#aviso").textContent=t;$("#aviso").hidden=false}
+const demo={
+  leer(){try{return JSON.parse(localStorage.getItem("rescates"))||[]}catch{return[]}},
+  guardar(l){localStorage.setItem("rescates",JSON.stringify(l))}
+};
+const hoy=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const fechaLinda=f=>String(f).split("-").reverse().join("/");
+const fotoSegura=u=>/^(https:\/\/|data:image\/jpeg;base64,)/.test(u);
+const imgs=l=>(l||[]).filter(fotoSegura).map(u=>`<img src="${esc(u)}" alt="Foto del rescate" loading="lazy">`).join("");
+const etiqueta=a=>`<span class="estado" style="background:${ESTADOS[a.estado]||"#64748b"}">${esc(a.estado)}</span>`;
+
+async function cargar(){
+  if(db){
+    const{data,error}=await db.from("animales").select("*").order("creado",{ascending:false});
+    if(error)aviso("No se pudieron cargar los registros. Probá de nuevo en un rato.");
+    animales=data||[];
+  }else{
+    aviso("MODO DEMO: lo que cargues se guarda solo en este navegador y nadie más lo ve.");
+    animales=demo.leer();
+  }
+  pintar();
+}
+
+function pintar(){
+  const es=$("#fEspecie").value,st=$("#fEstado").value,d=$("#fDesde").value;
+  const l=animales.filter(a=>(!es||a.especie===es)&&(!st||a.estado===st)&&(!d||a.fecha>=d));
+  marcas.clearLayers();$("#lista").innerHTML="";
+  if(!l.length)$("#lista").textContent="Todavía no hay animales para mostrar.";
+  for(const a of l){
+    L.marker([a.lat,a.lng],{title:a.especie,icon:L.divIcon({className:"",iconSize:[34,34],html:`<div class="huella" style="background:${ESTADOS[a.estado]||"#64748b"}">🐾</div>`})})
+      .on("click",()=>ver(a)).addTo(marcas);
+    const b=document.createElement("button");b.className="tarjeta";
+    const f=(a.fotos_animal||[]).find(fotoSegura);
+    b.innerHTML=(f?`<img src="${esc(f)}" alt="">`:`<span class="sinfoto">🐾</span>`)+`<div class="info">${etiqueta(a)}<br><b>${esc(a.especie)}</b> · ${esc(a.tamano)}<br>${esc(a.domicilio)}<br><small>${fechaLinda(esc(a.fecha))}</small></div>`;
+    b.onclick=()=>ver(a);$("#lista").append(b);
+  }
+}
+
+function ver(a){
+  const tel="549"+String(a.telefono).replace(/\D/g,"");
+  const msg=encodeURIComponent(`Hola, vi en Rescate Animal Formosa el registro de un ${a.especie.toLowerCase()} encontrado en ${a.domicilio}.`);
+  const lugar=imgs(a.fotos_lugar);
+  $("#ficha").innerHTML=`<h2>${esc(a.especie)} ${etiqueta(a)}</h2>
+  <div class="galeria">${imgs(a.fotos_animal)}</div>
+  <p>${esc(a.descripcion)}</p>
+  <p><b>Sexo:</b> ${esc(a.sexo)} · <b>Tamaño:</b> ${esc(a.tamano)}<br><b>Encontrado en:</b> ${esc(a.domicilio)}<br><b>Fecha:</b> ${fechaLinda(esc(a.fecha))}<br><b>Lo encontró:</b> ${esc(a.nombre)}</p>
+  ${lugar?`<h3>Lugar del hallazgo</h3><div class="galeria">${lugar}</div>`:""}
+  <div class="acciones"><button onclick="ficha.close()">Cerrar</button><a class="btn" href="tel:+${tel}">Llamar</a><a class="btn principal" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${msg}">WhatsApp</a></div>`;
+  $("#ficha").showModal();
+}
+
+function marcar(lat,lng){punto={lat,lng};if(pin)pin.remove();pin=L.circleMarker([lat,lng],{radius:10,color:"#c2410c",fillOpacity:.8}).addTo(mini)}
+
+$("#nuevo").onclick=()=>{
+  $("#form").reset();$("#error").textContent="";punto=null;
+  $("#form").fecha.value=$("#form").fecha.max=hoy();
+  $("#alta").showModal();
+  if(!mini){mini=L.map("mini");capa().addTo(mini);mini.on("click",e=>marcar(e.latlng.lat,e.latlng.lng))}
+  if(pin){pin.remove();pin=null}
+  setTimeout(()=>{mini.invalidateSize();mini.setView(CENTRO,13)},50);
+};
+$("#cancelar").onclick=()=>$("#alta").close();
+$("#gps").onclick=()=>{
+  if(!navigator.geolocation){$("#error").textContent="Este dispositivo no permite usar la ubicación.";return}
+  navigator.geolocation.getCurrentPosition(p=>{marcar(p.coords.latitude,p.coords.longitude);mini.setView([punto.lat,punto.lng],17)},
+    ()=>{$("#error").textContent="No se pudo obtener la ubicación. Marcala tocando el mapa."});
+};
+
+// Achica la foto antes de subirla (también quita los datos GPS ocultos del archivo).
+async function achicar(file,max){
+  const img=await createImageBitmap(file);
+  const k=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return c;
+}
+async function subir(files){
+  const urls=[];
+  for(const file of files){
+    const c=await achicar(file,db?1280:640);
+    if(!db){urls.push(c.toDataURL("image/jpeg",.7));continue}
+    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.8));
+    const nombre=crypto.randomUUID()+".jpg";
+    const{error}=await db.storage.from("fotos").upload(nombre,blob,{contentType:"image/jpeg"});
+    if(error)throw error;
+    urls.push(db.storage.from("fotos").getPublicUrl(nombre).data.publicUrl);
+  }
+  return urls;
+}
+
+$("#form").onsubmit=async e=>{
+  e.preventDefault();
+  const err=t=>$("#error").textContent=t;err("");
+  const fa=$("#fotosAnimal").files,fl=$("#fotosLugar").files;
+  const reg=Object.fromEntries(new FormData($("#form")));
+  reg.telefono=reg.telefono.replace(/\D/g,"");
+  if(!punto)return err("Marcá el punto en el mapa.");
+  if(fa.length>4||fl.length>4)return err("Máximo 4 fotos por grupo.");
+  if(reg.telefono.length!==10)return err("El celular debe tener 10 dígitos, por ejemplo 3704123456.");
+  $("#enviar").disabled=true;$("#enviar").textContent="Enviando…";
+  try{
+    Object.assign(reg,punto,{fotos_animal:await subir(fa),fotos_lugar:await subir(fl)});
+    if(db){
+      const{error}=await db.from("animales").insert(reg);
+      if(error)throw error;
+      aviso("¡Gracias! El registro se va a publicar cuando lo revisemos.");
+    }else{
+      const l=demo.leer();l.unshift(reg);demo.guardar(l);await cargar();
+    }
+    $("#alta").close();
+  }catch(x){console.error(x);err("No se pudo guardar. Revisá la conexión o probá con menos fotos.")}
+  finally{$("#enviar").disabled=false;$("#enviar").textContent="Enviar"}
+};
+for(const id of["#fEspecie","#fEstado","#fDesde"])$(id).onchange=pintar;
+cargar();
+</script>
+</body>
+</html>
