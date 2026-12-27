@@ -35,4 +35,4 @@ Para activarlo (una sola vez):
 5. WhatsApp es opcional: necesita WhatsApp Cloud API de Meta con una plantilla aprobada (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_PLANTILLA`). Sin eso, los avisos por WhatsApp quedan en la tabla `notificaciones` con el error, para mandarlos a mano.
 
 ## Mapa
-Mapas base de CARTO (Voyager en modo claro, Dark Matter en modo oscuro) con datos de OpenStreetMap; gratis para proyectos sin fines de lucro.
+Mapas vectoriales de [OpenFreeMap](https://openfreemap.org/) (Liberty en modo claro, Dark en modo oscuro) con MapLibre GL JS y datos de OpenStreetMap; gratis, sin clave ni límites.

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://cdn.jsdelivr.net https://crwtfnfhaimetalknuty.supabase.co; connect-src https://crwtfnfhaimetalknuty.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://cdn.jsdelivr.net; worker-src blob:; child-src blob:; img-src 'self' data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; connect-src data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; font-src https://*.openfreemap.org; base-uri 'none'; form-action 'none'">
 <title>Rescate Animal Formosa</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.3.0/dist/maplibre-gl.css" crossorigin="anonymous">
 <style>
 /* Claro: limpio y suave, como Google Maps. Oscuro: gris carbón con acento celeste. */
 :root{--acento:#1a73e8;--sobre:#fff;--fondo:#f8f9fa;--panel:#fff;--texto:#202124;--texto2:#5f6368;--borde:#dadce0;--suave:#e8f0fe;--nota:#fef7e0;--sombra:0 1px 2px #3c404333,0 2px 6px 2px #3c404320;--error:#d93025;color-scheme:light}
@@ -36,11 +36,13 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 #vistas{flex:1;min-height:0;position:relative}
 #mapa,#lista{position:absolute;inset:0}
 #mapa,#mini{background:var(--fondo)}
-.leaflet-container{font:inherit}
-.leaflet-bar{border:0!important;box-shadow:var(--sombra)!important;border-radius:12px!important;overflow:hidden}
-.leaflet-bar a{background:var(--panel)!important;color:var(--texto2)!important;border-color:var(--borde)!important;width:40px!important;height:40px!important;line-height:40px!important}
-.leaflet-control-attribution{background:#0000!important;color:var(--texto2)!important;font-size:10px}
-.leaflet-control-attribution a{color:inherit!important}
+.maplibregl-map{font:inherit}
+.maplibregl-ctrl-group{background:var(--panel)!important;border:0!important;box-shadow:var(--sombra)!important;border-radius:12px!important;overflow:hidden}
+.maplibregl-ctrl-group button{width:40px!important;height:40px!important;border-color:var(--borde)!important;background:none!important;border-radius:0!important}
+.oscuro .maplibregl-ctrl-icon{filter:invert(.9)}
+.maplibregl-ctrl-attrib{background:#fff8!important;color:var(--texto2)!important;font-size:10px}
+.oscuro .maplibregl-ctrl-attrib{background:#202124aa!important}
+.maplibregl-ctrl-attrib a{color:inherit!important}
 #lista{overflow-y:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:16px;scroll-snap-type:y proximity}
 .tarjeta{flex:none;position:relative;width:min(420px,100%);height:min(560px,100%);border-radius:24px;overflow:hidden;background:var(--panel);box-shadow:var(--sombra);scroll-snap-align:start}
 .tarjeta>img,.tarjeta>.sinfoto{width:100%;height:100%;object-fit:cover;display:grid;place-items:center;font-size:5rem}
@@ -52,10 +54,10 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .botones{display:flex;gap:10px;justify-content:center;margin-top:12px}
 .botones .btn,.botones button{border-radius:99px;border:0}
 .estado{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.8rem}
+.marca{display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .pin{width:36px;height:36px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:2px solid #fff;display:grid;place-items:center;box-shadow:0 3px 8px #0006}
 .pin b{transform:rotate(45deg);font-weight:400}
-.rotulo{background:var(--panel);color:var(--texto);border:0;border-radius:99px;box-shadow:var(--sombra);font-weight:500;font-size:.75rem;padding:2px 8px}
-.rotulo::before{display:none}
+.rotulo{margin-top:6px;background:var(--panel);color:var(--texto);border-radius:99px;box-shadow:var(--sombra);font-weight:500;font-size:.75rem;padding:2px 8px;white-space:nowrap}
 .fecha input{border:0;padding:0;width:auto;font-size:.85rem;background:none;color:inherit}
 nav{display:flex;justify-content:space-around;align-items:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--panel);box-shadow:0 -1px 3px #3c404322;z-index:1001}
 nav button{border:0;border-radius:99px;padding:8px 12px;font-size:.82rem;color:var(--texto2);background:none}
@@ -140,11 +142,11 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 </form>
 </dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.3.0/dist/maplibre-gl.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script>
-const CENTRO=[-26.1775,-58.1781];
+const CENTRO=[-26.1775,-58.1781],CENTRO_ML=[-58.1781,-26.1775];
 // color, símbolo y color del texto de cada estado
 const PERDIDO="Perdido: lo buscan",REUNIDO="Reencontrado con su dueño";
 const ESTADOS={
@@ -162,14 +164,16 @@ const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const C=window.CONFIG||{};
 const DEMO=new URLSearchParams(location.search).has("demo");
 const db=!DEMO&&C.SUPABASE_URL&&C.SUPABASE_ANON_KEY?supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY):null;
-let animales=[],punto=null,pin=null,mini=null;
+let animales=[],punto=null,pin=null,mini=null,marcas=[];
 
-// Mapas base de CARTO (datos de OpenStreetMap): "Voyager" claro y "Dark Matter" oscuro.
-const capas=[];
-const urlCapa=()=>`https://{s}.basemaps.cartocdn.com/rastertiles/${document.documentElement.classList.contains("oscuro")?"dark_all":"voyager"}/{z}/{x}/{y}{r}.png`;
-const capa=()=>{const c=L.tileLayer(urlCapa(),{maxZoom:20,subdomains:"abcd",attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'});capas.push(c);return c};
-const mapa=L.map("mapa",{zoomControl:false}).setView(CENTRO,13);capa().addTo(mapa);L.control.zoom({position:"bottomright"}).addTo(mapa);
-const marcas=L.layerGroup().addTo(mapa);
+// Mapas vectoriales de OpenFreeMap (datos de OpenStreetMap), gratis y sin API key.
+let guardado=null;try{guardado=localStorage.getItem("tema")}catch{}
+const esOscuroInicial=guardado?guardado==="oscuro":matchMedia("(prefers-color-scheme: dark)").matches;
+document.documentElement.classList.toggle("oscuro",esOscuroInicial);
+const estiloMapa=()=>"https://tiles.openfreemap.org/styles/"+(document.documentElement.classList.contains("oscuro")?"dark":"liberty");
+let estiloActual=estiloMapa();
+const mapa=new maplibregl.Map({container:"mapa",style:estiloActual,center:CENTRO_ML,zoom:13,attributionControl:{compact:true}});
+mapa.addControl(new maplibregl.NavigationControl({showCompass:false}),"bottom-right");
 
 for(const e in ESTADOS){
   if(e!==PERDIDO&&e!==REUNIDO)$("#estado").add(new Option(e,e,e.startsWith("Encontrado"),e.startsWith("Encontrado")));
@@ -236,12 +240,13 @@ const wa=a=>{
 function pintar(){
   const{estado:st,especie:es}=filtro,q=sinTildes($("#buscar").value.trim()),desde=$("#fDesde").value;
   const l=animales.filter(a=>(!es||a.especie===es)&&(!st||a.estado===st)&&(!desde||a.fecha>=desde)&&(!q||sinTildes(a.domicilio+" "+a.descripcion).includes(q)));
-  marcas.clearLayers();$("#lista").innerHTML="";
+  marcas.forEach(m=>m.remove());marcas=[];$("#lista").innerHTML="";
   if(!l.length)$("#lista").textContent="Todavía no hay animales para mostrar.";
   for(const a of l){
-    L.marker([a.lat,a.lng],{title:a.especie,icon:L.divIcon({className:"",iconSize:[36,36],iconAnchor:[18,43],html:pinHtml(a.estado)})})
-      .bindTooltip(esc(a.especie),{permanent:true,direction:"bottom",offset:[0,-4],className:"rotulo"})
-      .on("click",()=>ver(a)).addTo(marcas);
+    const el=document.createElement("div");el.className="marca";el.title=a.especie;
+    el.innerHTML=`${pinHtml(a.estado)}<span class="rotulo">${esc(a.especie)}</span>`;
+    el.onclick=()=>ver(a);
+    marcas.push(new maplibregl.Marker({element:el,anchor:"bottom"}).setLngLat([a.lng,a.lat]).addTo(mapa));
     const t=document.createElement("article");t.className="tarjeta";
     const f=(a.fotos_animal||[]).find(fotoSegura);
     t.innerHTML=(f?`<img src="${esc(f)}" alt="Foto: ${esc(a.especie)}" loading="lazy">`:`<span class="sinfoto">🐾</span>`)+
@@ -249,20 +254,23 @@ function pintar(){
       <div class="tags"><span>${esc(a.tamano)}</span><span>Sexo: ${esc(a.sexo)}</span><span>📅 ${fechaLinda(esc(a.fecha))}</span></div>
       <div class="botones"><button class="detalle">Ver ficha</button><button class="enmapa">📍 Mapa</button><a class="btn principal" target="_blank" rel="noopener" href="${esc(wa(a))}">WhatsApp</a></div></div>`;
     t.querySelector(".detalle").onclick=()=>ver(a);
-    t.querySelector(".enmapa").onclick=()=>{vista(false);mapa.setView([a.lat,a.lng],16)};
+    t.querySelector(".enmapa").onclick=()=>{vista(false);mapa.jumpTo({center:[a.lng,a.lat],zoom:16})};
     $("#lista").append(t);
   }
 }
 // El feed empieza debajo de la barra flotante.
 new ResizeObserver(()=>{$("#lista").style.paddingTop=$("#barra").offsetHeight-12+"px"}).observe($("#barra"));
-function tema(oscuro){document.documentElement.classList.toggle("oscuro",oscuro);$("#tema").textContent=oscuro?"☀️":"🌙";capas.forEach(c=>c.setUrl(urlCapa()))}
-let guardado=null;try{guardado=localStorage.getItem("tema")}catch{}
-tema(guardado?guardado==="oscuro":matchMedia("(prefers-color-scheme: dark)").matches);
+function tema(oscuro){
+  document.documentElement.classList.toggle("oscuro",oscuro);$("#tema").textContent=oscuro?"☀️":"🌙";
+  const nuevo=estiloMapa();
+  if(nuevo!==estiloActual){estiloActual=nuevo;mapa.setStyle(nuevo);if(mini)mini.setStyle(nuevo)}
+}
+tema(esOscuroInicial);
 $("#tema").onclick=()=>{const o=!document.documentElement.classList.contains("oscuro");tema(o);try{localStorage.setItem("tema",o?"oscuro":"claro")}catch{}};
 function vista(feed){
   $("#lista").hidden=!feed;$("#mapa").hidden=feed;
   $("#vFeed").setAttribute("aria-pressed",feed);$("#vMapa").setAttribute("aria-pressed",!feed);
-  if(!feed)mapa.invalidateSize();
+  if(!feed)mapa.resize();
 }
 $("#vMapa").onclick=()=>vista(false);
 $("#vFeed").onclick=()=>vista(true);
@@ -372,7 +380,7 @@ async function ver(a){
   $("#ficha .acciones").insertAdjacentHTML("beforebegin",t);
 }
 
-function marcar(lat,lng){punto={lat,lng};if(pin)pin.remove();pin=L.circleMarker([lat,lng],{radius:10,color:"#c2410c",fillOpacity:.8}).addTo(mini)}
+function marcar(lat,lng){punto={lat,lng};if(pin)pin.remove();pin=new maplibregl.Marker({color:"#d93025"}).setLngLat([lng,lat]).addTo(mini)}
 
 let perdido=false;
 function abrir(esPerdido){
@@ -385,16 +393,16 @@ function abrir(esPerdido){
   $("#cajaEstado").hidden=$("#cajaLugar").hidden=perdido;$("#error").textContent="";punto=null;
   $("#form").fecha.value=$("#form").fecha.max=hoy();
   $("#alta").showModal();
-  if(!mini){mini=L.map("mini");capa().addTo(mini);mini.on("click",e=>marcar(e.latlng.lat,e.latlng.lng))}
+  if(!mini){mini=new maplibregl.Map({container:"mini",style:estiloActual,center:CENTRO_ML,zoom:13,attributionControl:{compact:true}});mini.on("click",e=>marcar(e.lngLat.lat,e.lngLat.lng))}
   if(pin){pin.remove();pin=null}
-  setTimeout(()=>{mini.invalidateSize();mini.setView(CENTRO,13)},50);
+  setTimeout(()=>{mini.resize();mini.jumpTo({center:CENTRO_ML,zoom:13})},50);
 }
 $("#perdi").onclick=()=>abrir(true);
 $("#nuevo").onclick=()=>abrir(false);
 $("#cancelar").onclick=()=>$("#alta").close();
 $("#gps").onclick=()=>{
   if(!navigator.geolocation){$("#error").textContent="Este dispositivo no permite usar la ubicación.";return}
-  navigator.geolocation.getCurrentPosition(p=>{marcar(p.coords.latitude,p.coords.longitude);mini.setView([punto.lat,punto.lng],17)},
+  navigator.geolocation.getCurrentPosition(p=>{marcar(p.coords.latitude,p.coords.longitude);mini.flyTo({center:[punto.lng,punto.lat],zoom:17})},
     ()=>{$("#error").textContent="No se pudo obtener la ubicación. Marcala tocando el mapa."});
 };
 
