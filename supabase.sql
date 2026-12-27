@@ -113,3 +113,18 @@ language sql security definer set search_path = '' as $$
 $$;
 revoke execute on function public.mi_reporte(uuid), public.registrar_vista(bigint) from public;
 grant execute on function public.mi_reporte(uuid), public.registrar_vista(bigint) to anon;
+
+revoke truncate, references, trigger on public.animales, public.historial from anon, authenticated;
+-- Solo fotos del almacenamiento propio (evita imágenes externas que rastreen visitas).
+alter table public.animales add constraint fotos_propias check (
+  array_to_string(fotos_animal || fotos_lugar, ' ') ~ '^(https://crwtfnfhaimetalknuty\.supabase\.co/storage/v1/object/public/fotos/[0-9a-f-]{36}\.jpg ?)*$'
+);
+-- En avisos de perdidos el punto se guarda aproximado (unos 100 m): puede ser la casa de alguien.
+create function public.aproximar_perdidos() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if new.estado = 'Perdido: lo buscan' then
+    new.lat = round(new.lat::numeric, 3); new.lng = round(new.lng::numeric, 3);
+  end if;
+  return new;
+end $$;
+create trigger aproximar before insert on public.animales for each row execute function public.aproximar_perdidos();

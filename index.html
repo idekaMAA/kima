@@ -3,27 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tile.openstreetmap.org https://cdn.jsdelivr.net https://crwtfnfhaimetalknuty.supabase.co; connect-src https://crwtfnfhaimetalknuty.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Rescate Animal Formosa</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
 <style>
-:root{--verde:#1f7a54;--fondo:#f6f8f5;--texto:#17231d;--borde:#dbe3dd}
+:root{--verde:#1f7a54;--fondo:#f6f8f5;--panel:#fff;--texto:#17231d;--borde:#dbe3dd;--suave:#dcefe4;--nota:#fff4d6;color-scheme:light}
+:root.oscuro{--verde:#2563eb;--fondo:#0a1830;--panel:#12264a;--texto:#e6eeff;--borde:#27406e;--suave:#1d3a6e;--nota:#1b3359;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--fondo);color:var(--texto)}
 h1{font-size:1rem;margin:0}
-button,.btn{font:inherit;border:1px solid var(--borde);background:#fff;color:var(--texto);border-radius:10px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+button,.btn{font:inherit;border:1px solid var(--borde);background:var(--panel);color:var(--texto);border-radius:10px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block}
 .principal{background:var(--verde);color:#fff;border-color:var(--verde);font-weight:600}
-input,select,textarea{font:inherit;padding:9px;border:1px solid var(--borde);border-radius:8px;background:#fff;color:inherit;width:100%}
+input,select,textarea{font:inherit;padding:9px;border:1px solid var(--borde);border-radius:8px;background:var(--panel);color:inherit;width:100%}
 body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
-#barra{padding:10px 12px 6px;display:flex;flex-direction:column;gap:8px;background:var(--fondo);z-index:2}
+#barra{position:absolute;top:0;left:0;right:0;z-index:1000;padding:10px 12px 28px;display:flex;flex-direction:column;gap:8px;background:linear-gradient(var(--fondo) 0,var(--fondo) 40px,transparent);pointer-events:none}
+#barra>*{pointer-events:auto}
+.titulo{display:flex;justify-content:space-between;align-items:center}
+#tema{border-radius:99px;padding:4px 10px}
 #buscar{border-radius:99px;padding:11px 18px;box-shadow:0 2px 8px #0002}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .chip{flex:none;display:flex;gap:6px;align-items:center;border-radius:99px;padding:6px 12px;font-size:.85rem;box-shadow:0 1px 4px #0002;width:auto}
 .chip i{width:10px;height:10px;border-radius:50%}
-.chip[aria-pressed=true]{background:var(--texto);color:#fff;border-color:var(--texto)}
-#aviso{background:#fff4d6;border-radius:8px;padding:4px 10px;font-size:.78rem}
+.chip[aria-pressed=true]{background:var(--texto);color:var(--fondo);border-color:var(--texto)}
+#aviso{background:var(--nota);border-radius:8px;padding:4px 10px;font-size:.78rem}
 #vistas{flex:1;min-height:0;position:relative}
 #mapa,#lista{position:absolute;inset:0}
+#mapa{background:var(--fondo)}
+.oscuro .leaflet-tile{filter:grayscale(1) invert(1) sepia(1) hue-rotate(175deg) saturate(3.5) brightness(.8)}
+.oscuro .leaflet-bar a,.oscuro .leaflet-control-attribution{background:var(--panel);color:var(--texto);border-color:var(--borde)}
 #lista{overflow-y:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:16px;scroll-snap-type:y proximity}
 .tarjeta{flex:none;position:relative;width:min(420px,100%);height:min(560px,100%);border-radius:24px;overflow:hidden;background:#33453b;box-shadow:0 6px 18px #0003;scroll-snap-align:start}
 .tarjeta>img,.tarjeta>.sinfoto{width:100%;height:100%;object-fit:cover;display:grid;place-items:center;font-size:5rem}
@@ -37,19 +45,19 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .estado{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.8rem}
 .pin{width:36px;height:36px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:2px solid #fff;display:grid;place-items:center;box-shadow:0 3px 8px #0006}
 .pin b{transform:rotate(45deg);font-weight:400}
-.rotulo{background:#fff;border:0;border-radius:99px;box-shadow:0 2px 6px #0003;font-weight:600;font-size:.75rem;padding:2px 8px}
+.rotulo{background:var(--panel);color:var(--texto);border:0;border-radius:99px;box-shadow:0 2px 6px #0003;font-weight:600;font-size:.75rem;padding:2px 8px}
 .rotulo::before{display:none}
-.fecha{margin:0;font-weight:400;background:#fff;border:1px solid var(--borde)}
+.fecha{margin:0;font-weight:400;background:var(--panel);border:1px solid var(--borde)}
 .fecha input{border:0;padding:0;width:auto;font-size:.85rem}
-nav{display:flex;justify-content:space-around;align-items:center;padding:8px;background:#fff;border-top:1px solid var(--borde)}
+nav{display:flex;justify-content:space-around;align-items:center;padding:8px;background:var(--panel);border-top:1px solid var(--borde)}
 nav button{border:0;border-radius:99px;padding:8px 10px;font-size:.85rem}
 .mio{border:1px solid var(--borde);border-radius:12px;padding:10px;margin-bottom:10px}
 .mio select{margin:6px 0}
 details{font-size:.85rem;margin:6px 0}
 details ul{padding-left:18px;margin:4px 0}
-nav button[aria-pressed=true]{background:#dcefe4;font-weight:600}
+nav button[aria-pressed=true]{background:var(--suave);font-weight:600}
 nav #publicar{background:var(--verde);color:#fff;font-weight:700}
-dialog{border:0;border-radius:14px;padding:18px;width:min(560px,94vw);max-height:92vh;color:var(--texto)}
+dialog{border:0;border-radius:14px;padding:18px;width:min(560px,94vw);max-height:92vh;color:var(--texto);background:var(--panel)}
 dialog::backdrop{background:#0008}
 .galeria{display:flex;gap:8px;overflow-x:auto}
 .galeria img{height:180px;border-radius:10px}
@@ -63,14 +71,14 @@ label{display:block;margin-top:10px;font-weight:600;font-size:.92rem}
 </style>
 </head>
 <body>
+<div id="vistas">
 <div id="barra">
-  <h1>🐾 Rescate Animal Formosa</h1>
+  <div class="titulo"><h1>🐾 Rescate Animal Formosa</h1><button id="tema" type="button" aria-label="Cambiar modo claro u oscuro"></button></div>
   <input type="search" id="buscar" placeholder="🔎 Buscar por barrio o descripción">
   <div class="chips" id="cEstado" aria-label="Filtrar por estado"></div>
   <div class="chips" id="cEspecie" aria-label="Filtrar por especie"><label class="chip fecha">📅 Desde <input type="date" id="fDesde"></label></div>
   <div id="aviso" hidden></div>
 </div>
-<div id="vistas">
   <div id="mapa"></div>
   <main id="lista" hidden></main>
 </div>
@@ -120,8 +128,8 @@ label{display:block;margin-top:10px;font-weight:600;font-size:.92rem}
 </form>
 </dialog>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script>
 const CENTRO=[-26.1775,-58.1781];
@@ -230,6 +238,12 @@ function pintar(){
     $("#lista").append(t);
   }
 }
+// El feed empieza debajo de la barra flotante.
+new ResizeObserver(()=>{$("#lista").style.paddingTop=$("#barra").offsetHeight-12+"px"}).observe($("#barra"));
+function tema(oscuro){document.documentElement.classList.toggle("oscuro",oscuro);$("#tema").textContent=oscuro?"☀️":"🌙"}
+let guardado=null;try{guardado=localStorage.getItem("tema")}catch{}
+tema(guardado?guardado==="oscuro":matchMedia("(prefers-color-scheme: dark)").matches);
+$("#tema").onclick=()=>{const o=!document.documentElement.classList.contains("oscuro");tema(o);try{localStorage.setItem("tema",o?"oscuro":"claro")}catch{}};
 function vista(feed){
   $("#lista").hidden=!feed;$("#mapa").hidden=feed;
   $("#vFeed").setAttribute("aria-pressed",feed);$("#vMapa").setAttribute("aria-pressed",!feed);
@@ -351,7 +365,7 @@ function abrir(esPerdido){
   perdido=esPerdido;
   $("#form").reset();
   $("#titulo").textContent=perdido?"Perdí mi mascota":"Encontré un animal";
-  $("#lDonde").textContent=perdido?"Dónde se perdió (zona o barrio)":"Dónde se lo encontró (dirección y barrio)";
+  $("#lDonde").textContent=perdido?"Dónde se perdió (zona o barrio, sin número de casa)":"Dónde se lo encontró (dirección y barrio)";
   $("#lFecha").textContent=perdido?"Fecha en que se perdió":"Fecha en que lo encontraste";
   $("#cajaEstado").hidden=$("#cajaLugar").hidden=perdido;$("#error").textContent="";punto=null;
   $("#form").fecha.value=$("#form").fecha.max=hoy();
@@ -402,6 +416,7 @@ $("#form").onsubmit=async e=>{
   if(fa.length>4||fl.length>4)return err("Máximo 4 fotos por grupo.");
   if(reg.telefono.length!==10)return err("El celular debe tener 10 dígitos, por ejemplo 3704123456.");
   reg.clave=crypto.randomUUID();
+  if(perdido)punto={lat:+punto.lat.toFixed(3),lng:+punto.lng.toFixed(3)};
   $("#enviar").disabled=true;$("#enviar").textContent="Enviando…";
   try{
     Object.assign(reg,punto,{fotos_animal:await subir(fa),fotos_lugar:await subir(fl)});
@@ -420,6 +435,8 @@ $("#form").onsubmit=async e=>{
 // Enlace privado: agrega el reporte a este dispositivo.
 const r=new URLSearchParams(location.search).get("r");
 if(r&&/^[0-9a-f-]{36}$/i.test(r)&&!misLeer().some(m=>m.clave===r))misGuardar([...misLeer(),{clave:r}]);
+// la clave no queda a la vista en la barra de direcciones
+if(r)history.replaceState(null,"",location.pathname+(DEMO?"?demo":""));
 cargar().then(avisos).then(()=>{if(r)verMios()});
 </script>
 </body>
