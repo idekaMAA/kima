@@ -39,6 +39,8 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .pin b{transform:rotate(45deg);font-weight:400}
 .rotulo{background:#fff;border:0;border-radius:99px;box-shadow:0 2px 6px #0003;font-weight:600;font-size:.75rem;padding:2px 8px}
 .rotulo::before{display:none}
+.fecha{margin:0;font-weight:400;background:#fff;border:1px solid var(--borde)}
+.fecha input{border:0;padding:0;width:auto;font-size:.85rem}
 nav{display:flex;justify-content:space-around;align-items:center;padding:8px;background:#fff;border-top:1px solid var(--borde)}
 nav button{border:0;border-radius:99px;padding:8px 10px;font-size:.85rem}
 .mio{border:1px solid var(--borde);border-radius:12px;padding:10px;margin-bottom:10px}
@@ -65,7 +67,7 @@ label{display:block;margin-top:10px;font-weight:600;font-size:.92rem}
   <h1>🐾 Rescate Animal Formosa</h1>
   <input type="search" id="buscar" placeholder="🔎 Buscar por barrio o descripción">
   <div class="chips" id="cEstado" aria-label="Filtrar por estado"></div>
-  <div class="chips" id="cEspecie" aria-label="Filtrar por especie"></div>
+  <div class="chips" id="cEspecie" aria-label="Filtrar por especie"><label class="chip fecha">📅 Desde <input type="date" id="fDesde"></label></div>
   <div id="aviso" hidden></div>
 </div>
 <div id="vistas">
@@ -157,10 +159,10 @@ function chips(id,grupo,opciones){
     b.setAttribute("aria-pressed",filtro[grupo]===valor);
     b.onclick=()=>{
       filtro[grupo]=filtro[grupo]===valor?"":valor;
-      [...$(id).children].forEach((c,i)=>c.setAttribute("aria-pressed",filtro[grupo]===opciones[i][0]));
+      [...$(id).querySelectorAll("button")].forEach((c,i)=>c.setAttribute("aria-pressed",filtro[grupo]===opciones[i][0]));
       pintar();
     };
-    $(id).append(b);
+    $(id).insertBefore(b,$(id).querySelector(".fecha"));
   }
 }
 chips("#cEstado","estado",[["","Todos"],...Object.entries(ESTADOS).map(([e,v])=>[e,v.icono+" "+e,v.color])]);
@@ -209,8 +211,8 @@ const wa=a=>{
   return `https://wa.me/549${String(a.telefono).replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`;
 };
 function pintar(){
-  const{estado:st,especie:es}=filtro,q=sinTildes($("#buscar").value.trim());
-  const l=animales.filter(a=>(!es||a.especie===es)&&(!st||a.estado===st)&&(!q||sinTildes(a.domicilio+" "+a.descripcion).includes(q)));
+  const{estado:st,especie:es}=filtro,q=sinTildes($("#buscar").value.trim()),desde=$("#fDesde").value;
+  const l=animales.filter(a=>(!es||a.especie===es)&&(!st||a.estado===st)&&(!desde||a.fecha>=desde)&&(!q||sinTildes(a.domicilio+" "+a.descripcion).includes(q)));
   marcas.clearLayers();$("#lista").innerHTML="";
   if(!l.length)$("#lista").textContent="Todavía no hay animales para mostrar.";
   for(const a of l){
@@ -237,6 +239,7 @@ $("#vMapa").onclick=()=>vista(false);
 $("#vFeed").onclick=()=>vista(true);
 $("#publicar").onclick=()=>$("#elegir").showModal();
 $("#buscar").oninput=pintar;
+$("#fDesde").onchange=pintar;
 
 // ---- Mis reportes: la clave de cada uno queda guardada en este dispositivo ----
 const LLAVE=DEMO?"misDemo":"misReportes";
