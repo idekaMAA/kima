@@ -60,3 +60,56 @@ end $$;
 
 revoke execute on function public.mi_reporte(uuid), public.actualizar_estado(uuid,text) from public;
 grant execute on function public.mi_reporte(uuid), public.actualizar_estado(uuid,text) to anon;
+
+alter table public.animales add column publicado timestamptz;
+alter table public.animales add column vistas integer not null default 0;
+grant select (publicado) on public.animales to anon;
+update public.animales set publicado = now() where aprobado;
+
+create table public.historial (
+  id bigint generated always as identity primary key,
+  animal_id bigint not null references public.animales(id) on delete cascade,
+  estado text not null,
+  fecha timestamptz not null default now()
+);
+create index on public.historial (animal_id);
+alter table public.historial enable row level security;
+revoke all on public.historial from anon, authenticated;
+grant select on public.historial to anon;
+create policy "historial de aprobados" on public.historial for select to anon
+  using (exists (select 1 from public.animales a where a.id = animal_id and a.aprobado));
+insert into public.historial (animal_id, estado, fecha) select id, estado, actualizado from public.animales;
+
+-- Fecha de publicación y de cambio, también cuando se edita desde el panel.
+create function public.marcar_fechas() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if new.aprobado and new.publicado is null then new.publicado = now(); end if;
+  if tg_op = 'UPDATE' then
+    if new.estado is distinct from old.estado then new.actualizado = now(); end if;
+  end if;
+  return new;
+end $$;
+create trigger fechas before insert or update on public.animales for each row execute function public.marcar_fechas();
+
+create function public.guardar_historial() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'UPDATE' then
+    if new.estado is not distinct from old.estado then return new; end if;
+  end if;
+  insert into public.historial (animal_id, estado) values (new.id, new.estado);
+  return new;
+end $$;
+create trigger historial after insert or update on public.animales for each row execute function public.guardar_historial();
+revoke execute on function public.guardar_historial() from public, anon, authenticated;
+
+create function public.registrar_vista(p_id bigint) returns void language sql security definer set search_path = '' as $$
+  update public.animales set vistas = vistas + 1 where id = p_id and aprobado;
+$$;
+drop function public.mi_reporte(uuid);
+create function public.mi_reporte(p_clave uuid)
+returns table (id bigint, especie text, domicilio text, estado text, aprobado boolean, actualizado timestamptz, creado timestamptz, publicado timestamptz, vistas integer)
+language sql security definer set search_path = '' as $$
+  select id, especie, domicilio, estado, aprobado, actualizado, creado, publicado, vistas from public.animales where clave = p_clave;
+$$;
+revoke execute on function public.mi_reporte(uuid), public.registrar_vista(bigint) from public;
+grant execute on function public.mi_reporte(uuid), public.registrar_vista(bigint) to anon;
