@@ -26,6 +26,10 @@ input,select,textarea{font:inherit;padding:9px;border:1px solid var(--borde);bor
 .tarjeta div.info{padding:10px}
 .estado{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.8rem;color:#fff}
 .huella{width:34px;height:34px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;box-shadow:0 2px 6px #0006}
+.leyenda{background:#fff;border-radius:10px;padding:6px 10px;box-shadow:0 2px 8px #0004;font-size:.8rem}
+.leyenda summary{font-weight:600;cursor:pointer}
+.leyenda div:not(.huella){display:flex;gap:6px;align-items:center;margin-top:4px}
+.leyenda .huella{width:20px;height:20px;font-size:.65rem;border-width:1px}
 dialog{border:0;border-radius:14px;padding:18px;width:min(560px,94vw);max-height:92vh;color:var(--texto)}
 dialog::backdrop{background:#0008}
 .galeria{display:flex;gap:8px;overflow-x:auto}
@@ -85,7 +89,18 @@ label{display:block;margin-top:10px;font-weight:600;font-size:.92rem}
 <script src="config.js"></script>
 <script>
 const CENTRO=[-26.1775,-58.1781];
-const ESTADOS={"Pendiente de rescate":"#c2410c","Rescatado":"#1f7a54","En tratamiento":"#7c3aed","En adopción":"#1d4ed8","Adoptado":"#64748b"};
+// color, símbolo y color del texto de cada estado
+const ESTADOS={
+  "Pendiente de rescate":{color:"#d92d20",icono:"❗",texto:"#fff"},
+  "Rescatado":{color:"#168a45",icono:"🐾",texto:"#fff"},
+  "En tránsito":{color:"#facc15",icono:"🏠",texto:"#17231d"},
+  "En refugio":{color:"#1d4ed8",icono:"🛖",texto:"#fff"},
+  "En tratamiento":{color:"#7c3aed",icono:"➕",texto:"#fff"},
+  "En adopción":{color:"#db2777",icono:"❤",texto:"#fff"},
+  "Adoptado":{color:"#64748b",icono:"✔",texto:"#fff"}
+};
+const estilo=e=>ESTADOS[e]||ESTADOS["Adoptado"];
+const pinHtml=e=>`<div class="huella" style="background:${estilo(e).color};color:${estilo(e).texto}">${estilo(e).icono}</div>`;
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const C=window.CONFIG||{};
@@ -97,12 +112,20 @@ const capa=()=>L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{max
 const mapa=L.map("mapa").setView(CENTRO,13);capa().addTo(mapa);
 const marcas=L.layerGroup().addTo(mapa);
 
+const leyenda=L.control({position:"bottomleft"});
+leyenda.onAdd=()=>{
+  const d=L.DomUtil.create("details","leyenda");d.open=true;
+  d.innerHTML="<summary>Referencias</summary>"+Object.keys(ESTADOS).map(e=>`<div>${pinHtml(e)}${e}</div>`).join("");
+  L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
+  return d;
+};
+leyenda.addTo(mapa);
 for(const e in ESTADOS){$("#fEstado").add(new Option(e));$("#estado").add(new Option(e,e,e==="Rescatado",e==="Rescatado"))}
 
 function aviso(t){$("#aviso").textContent=t;$("#aviso").hidden=false}
 const demo={
-  leer(){try{return JSON.parse(localStorage.getItem("rescates"))||ejemplos()}catch{return ejemplos()}},
-  guardar(l){localStorage.setItem("rescates",JSON.stringify(l))}
+  leer(){try{return JSON.parse(localStorage.getItem("rescates2"))||ejemplos()}catch{return ejemplos()}},
+  guardar(l){localStorage.setItem("rescates2",JSON.stringify(l))}
 };
 function fotoEjemplo(icono){
   const c=document.createElement("canvas");c.width=480;c.height=360;const x=c.getContext("2d");
@@ -113,16 +136,17 @@ function fotoEjemplo(icono){
 // Datos ficticios, solo para el modo demo.
 function ejemplos(){
   const base={sexo:"No sé",tamano:"Mediano",fecha:hoy(),nombre:"Persona de ejemplo",telefono:"0000000000",fotos_lugar:[]};
-  return[
-    {...base,especie:"Perro",estado:"Rescatado",descripcion:"EJEMPLO: perro marrón con collar.",domicilio:"Dirección de ejemplo 1",lat:-26.1775,lng:-58.1781,fotos_animal:[fotoEjemplo("🐶")]},
-    {...base,especie:"Gato",estado:"En adopción",tamano:"Chico",descripcion:"EJEMPLO: gato gris muy manso.",domicilio:"Dirección de ejemplo 2",lat:-26.19,lng:-58.19,fotos_animal:[fotoEjemplo("🐱")]}
-  ];
+  return Object.keys(ESTADOS).map((estado,i)=>{
+    const gato=i%2===1;
+    return{...base,estado,especie:gato?"Gato":"Perro",descripcion:"EJEMPLO ficticio.",domicilio:"Dirección de ejemplo "+(i+1),
+      lat:CENTRO[0]+.012*Math.cos(i),lng:CENTRO[1]+.012*Math.sin(i),fotos_animal:[fotoEjemplo(gato?"🐱":"🐶")]};
+  });
 }
 const hoy=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const fechaLinda=f=>String(f).split("-").reverse().join("/");
 const fotoSegura=u=>/^(https:\/\/|data:image\/jpeg;base64,)/.test(u);
 const imgs=l=>(l||[]).filter(fotoSegura).map(u=>`<img src="${esc(u)}" alt="Foto del rescate" loading="lazy">`).join("");
-const etiqueta=a=>`<span class="estado" style="background:${ESTADOS[a.estado]||"#64748b"}">${esc(a.estado)}</span>`;
+const etiqueta=a=>`<span class="estado" style="background:${estilo(a.estado).color};color:${estilo(a.estado).texto}">${esc(a.estado)}</span>`;
 
 async function cargar(){
   if(db){
@@ -142,7 +166,7 @@ function pintar(){
   marcas.clearLayers();$("#lista").innerHTML="";
   if(!l.length)$("#lista").textContent="Todavía no hay animales para mostrar.";
   for(const a of l){
-    L.marker([a.lat,a.lng],{title:a.especie,icon:L.divIcon({className:"",iconSize:[34,34],html:`<div class="huella" style="background:${ESTADOS[a.estado]||"#64748b"}">🐾</div>`})})
+    L.marker([a.lat,a.lng],{title:a.especie,icon:L.divIcon({className:"",iconSize:[34,34],html:pinHtml(a.estado)})})
       .on("click",()=>ver(a)).addTo(marcas);
     const b=document.createElement("button");b.className="tarjeta";
     const f=(a.fotos_animal||[]).find(fotoSegura);
