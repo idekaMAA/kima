@@ -29,3 +29,34 @@ create policy "cargar pendientes" on public.animales for insert to anon with che
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('fotos', 'fotos', true, 2097152, array['image/jpeg']);
 create policy "subir fotos" on storage.objects for insert to anon with check (bucket_id = 'fotos');
+
+alter table public.animales add column clave uuid not null default gen_random_uuid() unique;
+alter table public.animales add column actualizado timestamptz not null default now();
+
+-- El público no puede leer la clave ni fijar fechas o aprobación.
+revoke select, insert, update, delete on public.animales from anon, authenticated;
+grant select (id,creado,actualizado,especie,sexo,tamano,estado,descripcion,domicilio,fecha,lat,lng,nombre,telefono,fotos_animal,fotos_lugar,aprobado) on public.animales to anon;
+grant insert (especie,sexo,tamano,estado,descripcion,domicilio,fecha,lat,lng,nombre,telefono,fotos_animal,fotos_lugar,clave) on public.animales to anon;
+
+-- Quien tiene la clave puede consultar su reporte, incluso sin aprobar.
+create function public.mi_reporte(p_clave uuid)
+returns table (id bigint, especie text, domicilio text, estado text, aprobado boolean, actualizado timestamptz)
+language sql security definer set search_path = '' as $$
+  select id, especie, domicilio, estado, aprobado, actualizado from public.animales where clave = p_clave;
+$$;
+
+-- Y cambiar solo su estado (un aviso de perdido solo puede pasar a reencontrado).
+create function public.actualizar_estado(p_clave uuid, p_estado text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  update public.animales set estado = p_estado, actualizado = now()
+  where clave = p_clave and (
+    p_estado = 'Reencontrado con su dueño'
+    or (estado = 'Perdido: lo buscan' and p_estado = 'Perdido: lo buscan')
+    or (estado <> 'Perdido: lo buscan' and p_estado in ('Pendiente de rescate','Encontrado: busca dueño','En tránsito','En refugio'))
+  );
+  return found;
+end $$;
+
+revoke execute on function public.mi_reporte(uuid), public.actualizar_estado(uuid,text) from public;
+grant execute on function public.mi_reporte(uuid), public.actualizar_estado(uuid,text) to anon;

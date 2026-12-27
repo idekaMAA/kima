@@ -17,3 +17,7 @@ Para cambiar el estado (por ejemplo, a "Reencontrado con su dueño"), editá la 
 El teléfono, el nombre y el domicilio del hallazgo son públicos en los registros aprobados.
 Las fotos quedan accesibles para quien tenga su enlace, incluso antes de aprobar el registro.
 Cualquiera puede subir fotos al almacenamiento: revisalo cada tanto.
+
+## Mis reportes
+Cada reporte tiene una clave privada guardada en el dispositivo (y en el enlace privado). Con ella se puede cambiar el estado sin cuenta.
+Los avisos aparecen solo al abrir la página; todavía no hay notificaciones al celular.

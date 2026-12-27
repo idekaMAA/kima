@@ -40,7 +40,9 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .rotulo{background:#fff;border:0;border-radius:99px;box-shadow:0 2px 6px #0003;font-weight:600;font-size:.75rem;padding:2px 8px}
 .rotulo::before{display:none}
 nav{display:flex;justify-content:space-around;align-items:center;padding:8px;background:#fff;border-top:1px solid var(--borde)}
-nav button{border:0;border-radius:99px;padding:8px 18px}
+nav button{border:0;border-radius:99px;padding:8px 10px;font-size:.85rem}
+.mio{border:1px solid var(--borde);border-radius:12px;padding:10px;margin-bottom:10px}
+.mio select{margin:6px 0}
 nav button[aria-pressed=true]{background:#dcefe4;font-weight:600}
 nav #publicar{background:var(--verde);color:#fff;font-weight:700}
 dialog{border:0;border-radius:14px;padding:18px;width:min(560px,94vw);max-height:92vh;color:var(--texto)}
@@ -72,7 +74,14 @@ label{display:block;margin-top:10px;font-weight:600;font-size:.92rem}
   <button id="vMapa" aria-pressed="true">🗺️ Mapa</button>
   <button id="publicar">+ Publicar</button>
   <button id="vFeed" aria-pressed="false">🖼️ Feed</button>
+  <button id="vMios">📋 Mis reportes</button>
 </nav>
+
+<dialog id="mios">
+  <h2>Mis reportes</h2>
+  <div id="misLista"></div>
+  <div class="acciones"><button onclick="mios.close()">Cerrar</button></div>
+</dialog>
 
 <dialog id="elegir">
   <h2>¿Qué querés publicar?</h2>
@@ -182,7 +191,7 @@ const etiqueta=a=>`<span class="estado" style="background:${estilo(a.estado).col
 
 async function cargar(){
   if(db){
-    const{data,error}=await db.from("animales").select("*").order("creado",{ascending:false});
+    const{data,error}=await db.from("animales").select("id,creado,actualizado,especie,sexo,tamano,estado,descripcion,domicilio,fecha,lat,lng,nombre,telefono,fotos_animal,fotos_lugar").order("creado",{ascending:false});
     if(error)aviso("No se pudieron cargar los registros. Probá de nuevo en un rato.");
     animales=data||[];
   }else{
@@ -209,7 +218,7 @@ function pintar(){
     const t=document.createElement("article");t.className="tarjeta";
     const f=(a.fotos_animal||[]).find(fotoSegura);
     t.innerHTML=(f?`<img src="${esc(f)}" alt="Foto: ${esc(a.especie)}" loading="lazy">`:`<span class="sinfoto">🐾</span>`)+
-      `<div class="info">${etiqueta(a)}<h2>${esc(a.especie)} · ${esc(a.domicilio)}</h2><p>${esc(a.descripcion)}</p>
+      `<div class="info">${etiqueta(a)}<h2>${esc(a.especie)} · ${esc(a.domicilio)}</h2>${confirmado(a)}<p>${esc(a.descripcion)}</p>
       <div class="tags"><span>${esc(a.tamano)}</span><span>Sexo: ${esc(a.sexo)}</span><span>📅 ${fechaLinda(esc(a.fecha))}</span></div>
       <div class="botones"><button class="detalle">Ver ficha</button><button class="enmapa">📍 Mapa</button><a class="btn principal" target="_blank" rel="noopener" href="${esc(wa(a))}">WhatsApp</a></div></div>`;
     t.querySelector(".detalle").onclick=()=>ver(a);
@@ -227,6 +236,65 @@ $("#vFeed").onclick=()=>vista(true);
 $("#publicar").onclick=()=>$("#elegir").showModal();
 $("#buscar").oninput=pintar;
 
+// ---- Mis reportes: la clave de cada uno queda guardada en este dispositivo ----
+const LLAVE=DEMO?"misDemo":"misReportes";
+const misLeer=()=>{try{return JSON.parse(localStorage.getItem(LLAVE))||[]}catch{return[]}};
+const misGuardar=l=>{try{localStorage.setItem(LLAVE,JSON.stringify(l))}catch{}};
+const horas=f=>Math.floor((Date.now()-new Date(f))/36e5);
+const hace=f=>{const h=horas(f);return h<1?"hace menos de 1 hora":h<24?`hace ${h} h`:`hace ${Math.floor(h/24)} días`};
+const PENDIENTE="Pendiente de rescate",VENCE=3; // horas sin confirmar un pendiente
+const confirmado=a=>a.estado===PENDIENTE&&a.actualizado?`<p>${horas(a.actualizado)>=VENCE?"⚠️ ":""}Confirmado ${hace(a.actualizado)}. Llamá antes de ir.</p>`:"";
+
+async function misDatos(){
+  const out=[];
+  for(const m of misLeer()){
+    if(!db){const a=demo.leer().find(x=>x.clave===m.clave);if(a)out.push({...a,aprobado:true,clave:m.clave});continue}
+    const{data}=await db.rpc("mi_reporte",{p_clave:m.clave});
+    if(data&&data[0])out.push({...data[0],clave:m.clave});
+  }
+  return out;
+}
+async function cambiar(clave,estado){
+  if(db){
+    const{data,error}=await db.rpc("actualizar_estado",{p_clave:clave,p_estado:estado});
+    if(error||!data)return alert("No se pudo actualizar. Probá de nuevo.");
+  }else{
+    const l=demo.leer(),a=l.find(x=>x.clave===clave);
+    if(a){a.estado=estado;a.actualizado=new Date().toISOString();demo.guardar(l)}
+  }
+  await cargar();await verMios();
+}
+async function verMios(){
+  const l=await misDatos(),caja=$("#misLista");
+  caja.innerHTML=l.length?"":"<p>Todavía no publicaste nada desde este dispositivo.</p>";
+  for(const a of l){
+    const d=document.createElement("div");d.className="mio";
+    const opciones=a.estado===PERDIDO?[PERDIDO,REUNIDO]:Object.keys(ESTADOS).filter(e=>e!==PERDIDO);
+    if(!opciones.includes(a.estado))opciones.unshift(a.estado);
+    const enlace=location.origin+location.pathname+"?r="+a.clave+(DEMO?"&demo":"");
+    d.innerHTML=`<b>${esc(a.especie)}</b> · ${esc(a.domicilio)}<br><small>${a.aprobado?"✅ Publicado":"⏳ Esperando revisión"} · actualizado ${hace(a.actualizado)}</small>
+      <select aria-label="Estado">${opciones.map(e=>`<option${e===a.estado?" selected":""}>${e}</option>`).join("")}</select>
+      <button class="principal">Guardar / confirmar estado</button>
+      <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Mi enlace privado para actualizar el reporte: "+enlace)}">Guardar enlace privado</a>`;
+    d.querySelector("button").onclick=()=>cambiar(a.clave,d.querySelector("select").value);
+    caja.append(d);
+  }
+  if(!$("#mios").open)$("#mios").showModal();
+}
+// Avisos al abrir la página: reporte recién publicado o pendiente sin confirmar.
+async function avisos(){
+  const l=await misDatos(),guardados=misLeer();
+  let abrirLista=false;
+  for(const a of l){
+    const m=guardados.find(x=>x.clave===a.clave);
+    if(a.aprobado&&m.esperando){m.esperando=false;aviso("✅ Tu reporte ya está publicado.")}
+    if(a.estado===PENDIENTE&&horas(a.actualizado)>=VENCE){aviso("⚠️ ¿Tu animal sigue pendiente de rescate? Confirmá o actualizá el estado.");abrirLista=true}
+  }
+  misGuardar(guardados);
+  if(abrirLista)verMios();
+}
+$("#vMios").onclick=verMios;
+
 function ver(a){
   const tel="549"+String(a.telefono).replace(/\D/g,"");
   const busca=a.estado===PERDIDO;
@@ -234,7 +302,7 @@ function ver(a){
   const lugar=imgs(a.fotos_lugar);
   $("#ficha").innerHTML=`<h2>${esc(a.especie)} ${etiqueta(a)}</h2>
   <div class="galeria">${imgs(a.fotos_animal)}</div>
-  <p>${esc(a.descripcion)}</p>
+  ${confirmado(a)}<p>${esc(a.descripcion)}</p>
   <p><b>Sexo:</b> ${esc(a.sexo)} · <b>Tamaño:</b> ${esc(a.tamano)}<br><b>${busca?"Se perdió en":"Encontrado en"}:</b> ${esc(a.domicilio)}<br><b>Fecha:</b> ${fechaLinda(esc(a.fecha))}<br><b>${busca?"Lo busca":"Contacto"}:</b> ${esc(a.nombre)}</p>
   ${lugar?`<h3>Lugar</h3><div class="galeria">${lugar}</div>`:""}
   <div class="acciones"><button onclick="ficha.close()">Cerrar</button><a class="btn" href="tel:+${tel}">Llamar</a><a class="btn principal" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${msg}">WhatsApp</a></div>`;
@@ -299,21 +367,26 @@ $("#form").onsubmit=async e=>{
   if(!punto)return err("Marcá el punto en el mapa.");
   if(fa.length>4||fl.length>4)return err("Máximo 4 fotos por grupo.");
   if(reg.telefono.length!==10)return err("El celular debe tener 10 dígitos, por ejemplo 3704123456.");
+  reg.clave=crypto.randomUUID();
   $("#enviar").disabled=true;$("#enviar").textContent="Enviando…";
   try{
     Object.assign(reg,punto,{fotos_animal:await subir(fa),fotos_lugar:await subir(fl)});
     if(db){
       const{error}=await db.from("animales").insert(reg);
       if(error)throw error;
-      aviso("¡Gracias! El registro se va a publicar cuando lo revisemos.");
+      aviso("¡Gracias! Se publica cuando lo revisemos. Podés seguirlo en Mis reportes.");
     }else{
-      const l=demo.leer();l.unshift(reg);demo.guardar(l);await cargar();
+      reg.actualizado=new Date().toISOString();const l=demo.leer();l.unshift(reg);demo.guardar(l);await cargar();
     }
+    misGuardar([...misLeer(),{clave:reg.clave,esperando:!!db}]);
     $("#alta").close();
   }catch(x){console.error(x);err("No se pudo guardar. Revisá la conexión o probá con menos fotos.")}
   finally{$("#enviar").disabled=false;$("#enviar").textContent="Enviar"}
 };
-cargar();
+// Enlace privado: agrega el reporte a este dispositivo.
+const r=new URLSearchParams(location.search).get("r");
+if(r&&/^[0-9a-f-]{36}$/i.test(r)&&!misLeer().some(m=>m.clave===r))misGuardar([...misLeer(),{clave:r}]);
+cargar().then(avisos).then(()=>{if(r)verMios()});
 </script>
 </body>
 </html>
