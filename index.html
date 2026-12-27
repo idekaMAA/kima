@@ -89,7 +89,8 @@ const ESTADOS={"Pendiente de rescate":"#c2410c","Rescatado":"#1f7a54","En tratam
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const C=window.CONFIG||{};
-const db=C.SUPABASE_URL&&C.SUPABASE_ANON_KEY?supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY):null;
+const DEMO=new URLSearchParams(location.search).has("demo");
+const db=!DEMO&&C.SUPABASE_URL&&C.SUPABASE_ANON_KEY?supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY):null;
 let animales=[],punto=null,pin=null,mini=null;
 
 const capa=()=>L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
@@ -100,9 +101,23 @@ for(const e in ESTADOS){$("#fEstado").add(new Option(e));$("#estado").add(new Op
 
 function aviso(t){$("#aviso").textContent=t;$("#aviso").hidden=false}
 const demo={
-  leer(){try{return JSON.parse(localStorage.getItem("rescates"))||[]}catch{return[]}},
+  leer(){try{return JSON.parse(localStorage.getItem("rescates"))||ejemplos()}catch{return ejemplos()}},
   guardar(l){localStorage.setItem("rescates",JSON.stringify(l))}
 };
+function fotoEjemplo(icono){
+  const c=document.createElement("canvas");c.width=480;c.height=360;const x=c.getContext("2d");
+  x.fillStyle="#e6ede8";x.fillRect(0,0,480,360);x.textAlign="center";x.font="120px sans-serif";x.fillText(icono,240,200);
+  x.fillStyle="#17231d";x.font="24px sans-serif";x.fillText("Foto de ejemplo",240,300);
+  return c.toDataURL("image/jpeg",.7);
+}
+// Datos ficticios, solo para el modo demo.
+function ejemplos(){
+  const base={sexo:"No sé",tamano:"Mediano",fecha:hoy(),nombre:"Persona de ejemplo",telefono:"0000000000",fotos_lugar:[]};
+  return[
+    {...base,especie:"Perro",estado:"Rescatado",descripcion:"EJEMPLO: perro marrón con collar.",domicilio:"Dirección de ejemplo 1",lat:-26.1775,lng:-58.1781,fotos_animal:[fotoEjemplo("🐶")]},
+    {...base,especie:"Gato",estado:"En adopción",tamano:"Chico",descripcion:"EJEMPLO: gato gris muy manso.",domicilio:"Dirección de ejemplo 2",lat:-26.19,lng:-58.19,fotos_animal:[fotoEjemplo("🐱")]}
+  ];
+}
 const hoy=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const fechaLinda=f=>String(f).split("-").reverse().join("/");
 const fotoSegura=u=>/^(https:\/\/|data:image\/jpeg;base64,)/.test(u);
