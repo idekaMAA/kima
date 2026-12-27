@@ -23,10 +23,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acento);outline-
 body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
 #barra{position:absolute;top:0;left:0;right:0;z-index:1000;padding:12px 12px 0;display:flex;flex-direction:column;gap:10px;pointer-events:none}
 #barra>*{pointer-events:auto}
-.busca{display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:99px;padding:3px 6px 3px 16px;box-shadow:var(--sombra)}
-.busca .logo{font-size:1.15rem}
+.ico{width:1.1em;height:1.1em;flex:none;display:inline-block;vertical-align:-.18em}
+.busca{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:99px;padding:3px 6px 3px 16px;box-shadow:var(--sombra)}
+.busca .logo{display:grid;place-items:center;color:var(--acento)}
+.busca .logo .ico{width:20px;height:20px}
 #buscar{border:0;background:none;padding:10px 4px;outline:0}
-#tema{flex:none;border:0;width:40px;height:40px;padding:0;border-radius:50%;background:var(--suave);color:var(--texto)}
+#tema{flex:none;border:0;width:40px;height:40px;padding:0;border-radius:50%;background:var(--suave);color:var(--texto);display:grid;place-items:center}
+#tema .ico{width:19px;height:19px}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:-4px -12px;padding:4px 12px 6px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;gap:6px;align-items:center;border:0;border-radius:99px;padding:7px 14px;font-size:.85rem;font-weight:500;color:var(--texto);background:var(--panel);box-shadow:var(--sombra);width:auto;margin:0}
@@ -45,18 +48,21 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .maplibregl-ctrl-attrib a{color:inherit!important}
 #lista{overflow-y:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:16px;scroll-snap-type:y proximity}
 .tarjeta{flex:none;position:relative;width:min(420px,100%);height:min(560px,100%);border-radius:24px;overflow:hidden;background:var(--panel);box-shadow:var(--sombra);scroll-snap-align:start}
-.tarjeta>img,.tarjeta>.sinfoto{width:100%;height:100%;object-fit:cover;display:grid;place-items:center;font-size:5rem}
+.tarjeta>img,.tarjeta>.sinfoto{width:100%;height:100%;object-fit:cover;display:grid;place-items:center}
+.tarjeta>.sinfoto .ico{width:64px;height:64px;color:var(--texto2);opacity:.45}
 .tarjeta .info{position:absolute;inset:auto 0 0;padding:60px 16px 14px;color:#fff;background:linear-gradient(transparent,#000d 45%)}
 .tarjeta h2{margin:6px 0 0;font-size:1.3rem}
 .tarjeta p{margin:2px 0 8px;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
-.tags span{background:#fff3;border-radius:99px;padding:3px 10px;font-size:.8rem}
+.tags span{display:inline-flex;align-items:center;gap:5px;background:#fff3;border-radius:99px;padding:3px 10px;font-size:.8rem}
 .botones{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.botones .btn,.botones button,#gps,nav button{display:inline-flex;align-items:center;gap:6px}
 .botones .btn,.botones button{border-radius:99px;border:0}
-.estado{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.8rem}
+.estado{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:500}
 .marca{display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .pin{width:36px;height:36px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:2px solid #fff;display:grid;place-items:center;box-shadow:0 3px 8px #0006}
-.pin b{transform:rotate(45deg);font-weight:400}
+.pin b{transform:rotate(45deg);display:grid;place-items:center}
+.pin .ico{width:18px;height:18px}
 .rotulo{margin-top:6px;background:var(--panel);color:var(--texto);border-radius:99px;box-shadow:var(--sombra);font-weight:500;font-size:.75rem;padding:2px 8px;white-space:nowrap}
 .fecha input{border:0;padding:0;width:auto;font-size:.85rem;background:none;color:inherit}
 nav{display:flex;justify-content:space-around;align-items:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--panel);box-shadow:0 -1px 3px #3c404322;z-index:1001}
@@ -88,19 +94,19 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 <div id="vistas">
 <div id="barra">
   <h1 class="oculto">Rescate Animal Formosa</h1>
-  <div class="busca"><span class="logo" aria-hidden="true">🐾</span><input type="search" id="buscar" placeholder="Buscar en Rescate Animal Formosa" aria-label="Buscar por barrio o descripción"><button id="tema" type="button" aria-label="Cambiar modo claro u oscuro"></button></div>
+  <div class="busca"><span class="logo" data-ico="huella" aria-hidden="true"></span><input type="search" id="buscar" placeholder="Buscar en Rescate Animal Formosa" aria-label="Buscar por barrio o descripción"><button id="tema" type="button" aria-label="Cambiar modo claro u oscuro"></button></div>
   <div class="chips" id="cEstado" aria-label="Filtrar por estado"></div>
-  <div class="chips" id="cEspecie" aria-label="Filtrar por especie"><label class="chip fecha">📅 Desde <input type="date" id="fDesde"></label></div>
+  <div class="chips" id="cEspecie" aria-label="Filtrar por especie"><label class="chip fecha" data-ico="calendario">Desde <input type="date" id="fDesde"></label></div>
   <div id="aviso" hidden></div>
 </div>
   <div id="mapa"></div>
   <main id="lista" hidden></main>
 </div>
 <nav>
-  <button id="vMapa" aria-pressed="true">🗺️ Mapa</button>
-  <button id="publicar">+ Publicar</button>
-  <button id="vFeed" aria-pressed="false">🖼️ Feed</button>
-  <button id="vMios">📋 Mis reportes</button>
+  <button id="vMapa" aria-pressed="true" data-ico="mapa">Mapa</button>
+  <button id="publicar" data-ico="mas">Publicar</button>
+  <button id="vFeed" aria-pressed="false" data-ico="feed">Feed</button>
+  <button id="vMios" data-ico="lista">Mis reportes</button>
 </nav>
 
 <dialog id="mios">
@@ -132,7 +138,7 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
   <label><span id="lDonde"></span><input name="domicilio" minlength="3" maxlength="200" required></label>
   <label><span id="lFecha"></span><input type="date" name="fecha" required></label>
   <label>Tocá el mapa para marcar el punto exacto</label>
-  <button type="button" id="gps">📍 Usar mi ubicación</button>
+  <button type="button" id="gps" data-ico="pin">Usar mi ubicación</button>
   <div id="mini"></div>
   <label>Tu nombre<input name="nombre" minlength="2" maxlength="80" required></label>
   <label>Celular (característica sin 0 y número sin 15)<input name="telefono" inputmode="numeric" placeholder="3704123456" required></label>
@@ -149,18 +155,44 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 <script src="config.js"></script>
 <script>
 const CENTRO=[-26.1775,-58.1781],CENTRO_ML=[-58.1781,-26.1775];
-// color, símbolo y color del texto de cada estado
+// Íconos SVG minimalistas (trazo limpio de 24×24, heredan color actual).
+const ICONS={
+  huella:'<circle cx="11" cy="5.5" r="1.7"/><circle cx="16.5" cy="8" r="1.6"/><circle cx="6.5" cy="9" r="1.6"/><circle cx="18.5" cy="13.5" r="1.5"/><path d="M9.5 14c-1.8 1-3 2.7-2.5 4.4.4 1.3 1.7 1.8 3.2 1.5l1.8-.3 1.8.3c1.5.3 2.8-.2 3.2-1.5.5-1.7-.7-3.4-2.5-4.4a3 3 0 0 0-5 0z"/>',
+  lupa:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  alerta:'<path d="M12 5v9"/><circle cx="12" cy="18.5" r="1.1" fill="currentColor" stroke="none"/>',
+  casa:'<path d="M3 11.5 12 4l9 7.5"/><path d="M6 10v9h12v-9"/>',
+  refugio:'<path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/><path d="M12 16.5s-3-1.9-3-3.7a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.8-3 3.7-3 3.7z"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  perro:'<path d="M7 9.5V7c0-1.5-2-2.5-3-1.5S2.5 10 4 11.5l1.5 1"/><path d="M17 9.5V7c0-1.5 2-2.5 3-1.5s1.5 4.5 0 6l-1.5 1"/><path d="M6 10.5c0-3 2.5-5 6-5s6 2 6 5v3c0 3.2-2.7 5.5-6 5.5s-6-2.3-6-5.5z"/><circle cx="9.5" cy="11.5" r=".8" fill="currentColor" stroke="none"/><circle cx="14.5" cy="11.5" r=".8" fill="currentColor" stroke="none"/><path d="M11 14.5h2l-1 1.2z"/>',
+  gato:'<path d="M5 12V5l4 3h6l4-3v7c0 4-3 7-7 7s-7-3-7-7z"/><circle cx="9.5" cy="12" r=".8" fill="currentColor" stroke="none"/><circle cx="14.5" cy="12" r=".8" fill="currentColor" stroke="none"/><path d="M11 14.5h2l-1 1z"/>',
+  calendario:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+  mapa:'<path d="m3 6.5 6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+  feed:'<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 15l4.5-4.5L13 15l3-3 4 4"/><circle cx="9" cy="8.5" r="1.2"/>',
+  lista:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/>',
+  mas:'<path d="M12 5v14M5 12h14"/>',
+  pin:'<path d="M12 21s6.5-5.7 6.5-11a6.5 6.5 0 1 0-13 0c0 5.3 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.2"/>',
+  sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+  luna:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  editar:'<path d="M15.5 4.5 19.5 8.5 8 20H4v-4z"/>',
+  aviso:'<path d="M12 3.5 21 19.5H3z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/>',
+  reloj:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  ojo:'<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>'
+};
+const ico=k=>ICONS[k]?`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`:"";
+document.querySelectorAll("[data-ico]").forEach(el=>el.insertAdjacentHTML("afterbegin",ico(el.dataset.ico)));
+
+// color, ícono y color del texto de cada estado
 const PERDIDO="Perdido: lo buscan",REUNIDO="Reencontrado con su dueño";
 const ESTADOS={
-  [PERDIDO]:{color:"#7c3aed",icono:"🔍",texto:"#fff"},
-  "Pendiente de rescate":{color:"#d92d20",icono:"❗",texto:"#fff"},
-  "Encontrado: busca dueño":{color:"#168a45",icono:"🐾",texto:"#fff"},
-  "En tránsito":{color:"#facc15",icono:"🏠",texto:"#17231d"},
-  "En refugio":{color:"#1d4ed8",icono:"🛖",texto:"#fff"},
-  [REUNIDO]:{color:"#64748b",icono:"✔",texto:"#fff"}
+  [PERDIDO]:{color:"#7c3aed",icono:"lupa",texto:"#fff"},
+  "Pendiente de rescate":{color:"#d92d20",icono:"alerta",texto:"#fff"},
+  "Encontrado: busca dueño":{color:"#74c69d",icono:"huella",texto:"#17231d"},
+  "En tránsito":{color:"#facc15",icono:"casa",texto:"#17231d"},
+  "En refugio":{color:"#1d4ed8",icono:"refugio",texto:"#fff"},
+  [REUNIDO]:{color:"#64748b",icono:"check",texto:"#fff"}
 };
 const estilo=e=>ESTADOS[e]||ESTADOS[REUNIDO];
-const pinHtml=e=>`<div class="pin" style="background:${estilo(e).color};color:${estilo(e).texto}"><b>${estilo(e).icono}</b></div>`;
+const pinHtml=e=>`<div class="pin" style="background:${estilo(e).color};color:${estilo(e).texto}"><b>${ico(estilo(e).icono)}</b></div>`;
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const C=window.CONFIG||{};
@@ -182,9 +214,9 @@ for(const e in ESTADOS){
 }
 const filtro={estado:"",especie:""};
 function chips(id,grupo,opciones){
-  for(const [valor,texto,color] of opciones){
+  for(const [valor,texto,color,icono] of opciones){
     const b=document.createElement("button");b.type="button";b.className="chip";
-    b.innerHTML=(color?`<i style="background:${color}"></i>`:"")+esc(texto);
+    b.innerHTML=(color?`<i style="background:${color}"></i>`:"")+(icono?ico(icono):"")+esc(texto);
     b.setAttribute("aria-pressed",filtro[grupo]===valor);
     b.onclick=()=>{
       filtro[grupo]=filtro[grupo]===valor?"":valor;
@@ -194,17 +226,18 @@ function chips(id,grupo,opciones){
     $(id).insertBefore(b,$(id).querySelector(".fecha"));
   }
 }
-chips("#cEstado","estado",[["","Todos"],...Object.entries(ESTADOS).map(([e,v])=>[e,v.icono+" "+e,v.color])]);
-chips("#cEspecie","especie",[["","Todas las especies"],["Perro","🐶 Perros"],["Gato","🐱 Gatos"],["Otro","🐾 Otros"]]);
-function aviso(t){$("#aviso").textContent=t;$("#aviso").hidden=false}
+chips("#cEstado","estado",[["","Todos"],...Object.entries(ESTADOS).map(([e,v])=>[e,e,v.color,v.icono])]);
+chips("#cEspecie","especie",[["","Todas las especies"],["Perro","Perros","","perro"],["Gato","Gatos","","gato"],["Otro","Otros","","huella"]]);
+function aviso(t,k=""){const a=$("#aviso");a.innerHTML=(k?ico(k)+" ":"")+esc(t);a.hidden=false}
 const demo={
   leer(){try{return JSON.parse(localStorage.getItem("rescates3"))||ejemplos()}catch{return ejemplos()}},
   guardar(l){localStorage.setItem("rescates3",JSON.stringify(l))}
 };
-function fotoEjemplo(icono){
+function fotoEjemplo(texto){
   const c=document.createElement("canvas");c.width=480;c.height=360;const x=c.getContext("2d");
-  x.fillStyle="#e6ede8";x.fillRect(0,0,480,360);x.textAlign="center";x.font="120px sans-serif";x.fillText(icono,240,200);
-  x.fillStyle="#17231d";x.font="24px sans-serif";x.fillText("Foto de ejemplo",240,300);
+  x.fillStyle="#e6ede8";x.fillRect(0,0,480,360);x.textAlign="center";
+  x.fillStyle="#5f6368";x.font="600 42px sans-serif";x.fillText(texto,240,185);
+  x.fillStyle="#5f6368";x.font="20px sans-serif";x.fillText("Foto de ejemplo",240,230);
   return c.toDataURL("image/jpeg",.7);
 }
 // Datos ficticios, solo para el modo demo.
@@ -213,14 +246,14 @@ function ejemplos(){
   return Object.keys(ESTADOS).map((estado,i)=>{
     const gato=i%2===1;
     return{...base,estado,especie:gato?"Gato":"Perro",descripcion:"EJEMPLO ficticio.",domicilio:"Dirección de ejemplo "+(i+1),
-      lat:CENTRO[0]+.012*Math.cos(i),lng:CENTRO[1]+.012*Math.sin(i),fotos_animal:[fotoEjemplo(gato?"🐱":"🐶")]};
+      lat:CENTRO[0]+.012*Math.cos(i),lng:CENTRO[1]+.012*Math.sin(i),fotos_animal:[fotoEjemplo(gato?"Gato":"Perro")]};
   });
 }
 const hoy=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const fechaLinda=f=>String(f).split("-").reverse().join("/");
 const fotoSegura=u=>/^(https:\/\/|data:image\/jpeg;base64,)/.test(u);
 const imgs=l=>(l||[]).filter(fotoSegura).map(u=>`<img src="${esc(u)}" alt="Foto del animal o del lugar" loading="lazy">`).join("");
-const etiqueta=a=>`<span class="estado" style="background:${estilo(a.estado).color};color:${estilo(a.estado).texto}">${esc(a.estado)}</span>`;
+const etiqueta=a=>`<span class="estado" style="background:${estilo(a.estado).color};color:${estilo(a.estado).texto}">${ico(estilo(a.estado).icono)}${esc(a.estado)}</span>`;
 
 async function cargar(){
   if(db){
@@ -251,10 +284,10 @@ function pintar(){
     marcas.push(new maplibregl.Marker({element:el,anchor:"bottom"}).setLngLat([a.lng,a.lat]).addTo(mapa));
     const t=document.createElement("article");t.className="tarjeta";
     const f=(a.fotos_animal||[]).find(fotoSegura);
-    t.innerHTML=(f?`<img src="${esc(f)}" alt="Foto: ${esc(a.especie)}" loading="lazy">`:`<span class="sinfoto">🐾</span>`)+
+    t.innerHTML=(f?`<img src="${esc(f)}" alt="Foto: ${esc(a.especie)}" loading="lazy">`:`<span class="sinfoto">${ico("huella")}</span>`)+
       `<div class="info">${etiqueta(a)}<h2>${esc(a.especie)} · ${esc(a.domicilio)}</h2>${confirmado(a)}<p>${esc(a.descripcion)}</p>
-      <div class="tags"><span>${esc(a.tamano)}</span><span>Sexo: ${esc(a.sexo)}</span><span>📅 ${fechaLinda(esc(a.fecha))}</span></div>
-      <div class="botones"><button class="detalle">${miClaveDe(a)?"✏️ Editar / Ficha":"Ver ficha"}</button><button class="enmapa">📍 Mapa</button><a class="btn principal" target="_blank" rel="noopener" href="${esc(wa(a))}">WhatsApp</a></div></div>`;
+      <div class="tags"><span>${esc(a.tamano)}</span><span>Sexo: ${esc(a.sexo)}</span><span>${ico("calendario")}${fechaLinda(esc(a.fecha))}</span></div>
+      <div class="botones"><button class="detalle">${miClaveDe(a)?ico("editar")+"Editar / Ficha":"Ver ficha"}</button><button class="enmapa">${ico("pin")}Mapa</button><a class="btn principal" target="_blank" rel="noopener" href="${esc(wa(a))}">WhatsApp</a></div></div>`;
     t.querySelector(".detalle").onclick=()=>ver(a);
     t.querySelector(".enmapa").onclick=()=>{vista(false);mapa.jumpTo({center:[a.lng,a.lat],zoom:16})};
     $("#lista").append(t);
@@ -263,7 +296,7 @@ function pintar(){
 // El feed empieza debajo de la barra flotante.
 new ResizeObserver(()=>{$("#lista").style.paddingTop=$("#barra").offsetHeight-12+"px"}).observe($("#barra"));
 function tema(oscuro){
-  document.documentElement.classList.toggle("oscuro",oscuro);$("#tema").textContent=oscuro?"☀️":"🌙";
+  document.documentElement.classList.toggle("oscuro",oscuro);$("#tema").innerHTML=ico(oscuro?"sol":"luna");
   const nuevo=estiloMapa();
   if(nuevo!==estiloActual){estiloActual=nuevo;mapa.setStyle(nuevo);if(mini)mini.setStyle(nuevo)}
 }
@@ -284,13 +317,13 @@ $("#fDesde").onchange=pintar;
 const LLAVE=DEMO?"misDemo":"misReportes";
 const misLeer=()=>{try{return JSON.parse(localStorage.getItem(LLAVE))||[]}catch{return[]}};
 const misGuardar=l=>{try{localStorage.setItem(LLAVE,JSON.stringify(l))}catch{}actualizarBotonMios()};
-const actualizarBotonMios=()=>{const n=misLeer().length;$("#vMios").textContent=n?`📋 Mis reportes (${n})`:"📋 Mis reportes"};
+const actualizarBotonMios=()=>{const n=misLeer().length;$("#vMios").innerHTML=ico("lista")+(n?`Mis reportes (${n})`:"Mis reportes")};
 const miClaveDe=a=>{const m=misLeer().find(x=>(a.id!=null&&x.id===a.id)||(a.clave&&x.clave===a.clave));return m?m.clave:null};
 const opcionesEstado=st=>{const o=st===PERDIDO?[PERDIDO,REUNIDO]:Object.keys(ESTADOS).filter(e=>e!==PERDIDO);if(!o.includes(st))o.unshift(st);return o};
 const horas=f=>Math.floor((Date.now()-new Date(f))/36e5);
 const hace=f=>{const h=horas(f);return h<1?"hace menos de 1 hora":h<24?`hace ${h} h`:`hace ${Math.floor(h/24)} días`};
 const PENDIENTE="Pendiente de rescate",VENCE=24; // horas sin confirmar un pendiente
-const confirmado=a=>a.estado===PENDIENTE&&a.actualizado?`<p>${horas(a.actualizado)>=VENCE?"⚠️ ":""}Confirmado ${hace(a.actualizado)}. Llamá antes de ir.</p>`:"";
+const confirmado=a=>a.estado===PENDIENTE&&a.actualizado?`<p>${horas(a.actualizado)>=VENCE?ico("aviso")+" ":""}Confirmado ${hace(a.actualizado)}. Llamá antes de ir.</p>`:"";
 
 async function misDatos(){
   const out=[],guardados=misLeer();let cambio=false;
@@ -311,7 +344,7 @@ async function cambiar(clave,estado,refrescarMios=true){
     if(a){const ahora=new Date().toISOString();if(a.estado!==estado)(a.historial||=[]).push({estado,fecha:ahora});a.estado=estado;a.actualizado=ahora;demo.guardar(l)}
   }
   await cargar();
-  aviso("✅ Estado actualizado.");
+  aviso("Estado actualizado.","check");
   if(refrescarMios)await verMios();
   return true;
 }
@@ -325,7 +358,7 @@ async function verMios(){
     const d=document.createElement("div");d.className="mio";
     const opciones=opcionesEstado(a.estado);
     const enlace=location.origin+location.pathname+"?r="+a.clave+(DEMO?"&demo":"");
-    d.innerHTML=`<b>${esc(a.especie)}</b> · ${esc(a.domicilio)}<br><small>${a.aprobado?"✅ Publicado":"⏳ Esperando revisión"} · actualizado ${hace(a.actualizado)}${db?` · 👀 ${a.vistas||0} aperturas`:""}</small>${necesita(a)?"<p>⚠️ Necesita actualización</p>":""}${await trazabilidad(a)}
+    d.innerHTML=`<b>${esc(a.especie)}</b> · ${esc(a.domicilio)}<br><small>${a.aprobado?ico("check")+" Publicado":ico("reloj")+" Esperando revisión"} · actualizado ${hace(a.actualizado)}${db?` · ${ico("ojo")} ${a.vistas||0} aperturas`:""}</small>${necesita(a)?`<p>${ico("aviso")} Necesita actualización</p>`:""}${await trazabilidad(a)}
       <select aria-label="Estado">${opciones.map(e=>`<option${e===a.estado?" selected":""}>${e}</option>`).join("")}</select>
       <button class="principal">Guardar / confirmar estado</button>
       <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Mi enlace privado para actualizar el reporte: "+enlace)}">Guardar enlace privado</a>`;
@@ -360,16 +393,16 @@ function contarVista(a){
 async function avisos(){
   actualizarBotonMios();
   const l=await misDatos(),guardados=misLeer();
-  let abrirLista=false;const textos=[];
+  let abrirLista=false;const textos=[];let iconoAviso="check";
   for(const a of l){
     const m=guardados.find(x=>x.clave===a.clave);
     m.id=a.id;
-    if(a.aprobado&&m.esperando){m.esperando=false;textos.push("✅ Tu reporte ya está publicado.")}
-    if(a.vistas>(m.vistas||0)){textos.push(`👀 Tu reporte de ${a.domicilio} tuvo ${a.vistas-(m.vistas||0)} apertura(s) nueva(s).`);m.vistas=a.vistas}
-    if(a.estado===PENDIENTE&&horas(a.actualizado)>=VENCE){textos.push("⚠️ ¿Tu animal sigue pendiente de rescate? Confirmá o actualizá el estado.");abrirLista=true}
+    if(a.aprobado&&m.esperando){m.esperando=false;textos.push("Tu reporte ya está publicado.")}
+    if(a.vistas>(m.vistas||0)){textos.push(`Tu reporte de ${a.domicilio} tuvo ${a.vistas-(m.vistas||0)} apertura(s) nueva(s).`);m.vistas=a.vistas;if(!abrirLista)iconoAviso="ojo"}
+    if(a.estado===PENDIENTE&&horas(a.actualizado)>=VENCE){textos.push("¿Tu animal sigue pendiente de rescate? Confirmá o actualizá el estado.");abrirLista=true;iconoAviso="aviso"}
   }
   misGuardar(guardados);
-  if(textos.length)aviso(textos.join(" "));
+  if(textos.length)aviso(textos.join(" "),iconoAviso);
   if(abrirLista)verMios();
 }
 $("#vMios").onclick=verMios;
@@ -381,10 +414,10 @@ async function ver(a){
   const msg=encodeURIComponent(`Hola, vi en Rescate Animal Formosa el aviso de un ${a.especie.toLowerCase()} ${busca?"perdido":"encontrado"} en ${a.domicilio}.`);
   const lugar=imgs(a.fotos_lugar);
   const clave=miClaveDe(a);
-  const editor=clave?`<div class="editar"><b>✏️ Editar estado de tu reporte</b>
+  const editor=clave?`<div class="editar"><b>${ico("editar")} Editar estado de tu reporte</b>
     <select id="editEstado" aria-label="Nuevo estado">${opcionesEstado(a.estado).map(e=>`<option${e===a.estado?" selected":""}>${e}</option>`).join("")}</select>
     <button type="button" class="principal" id="btnEditEstado">Guardar estado</button>
-    <p class="ok" id="okEditEstado" hidden>✅ Estado actualizado.</p></div>`:"";
+    <p class="ok" id="okEditEstado" hidden>${ico("check")} Estado actualizado.</p></div>`:"";
   $("#ficha").innerHTML=`<h2>${esc(a.especie)} ${etiqueta(a)}</h2>
   <div class="galeria">${imgs(a.fotos_animal)}</div>
   ${confirmado(a)}<p>${esc(a.descripcion)}</p>
