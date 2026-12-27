@@ -1,5 +1,5 @@
 # Rescate Animal Formosa
-Mapa público de animales encontrados durante la inundación.
+Mapa público de animales perdidos y encontrados durante la inundación.
 
 ## Publicar en GitHub Pages
 1. Subí estos archivos a la raíz del repositorio (rama `main`).
@@ -11,7 +11,7 @@ Ya está creada (proyecto `rescate-animal-formosa` en Supabase) y `config.js` ap
 
 ## Moderar
 En Supabase > Table Editor > `animales`, poné `aprobado = true` para publicar un registro.
-Para cambiar el estado (por ejemplo, a "Adoptado"), editá la columna `estado`.
+Para cambiar el estado (por ejemplo, a "Reencontrado con su dueño"), editá la columna `estado`.
 
 ## Privacidad
 El teléfono, el nombre y el domicilio del hallazgo son públicos en los registros aprobados.

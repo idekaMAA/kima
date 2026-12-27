@@ -46,7 +46,7 @@ label{display:block;margin-top:10px;font-weight:600;font-size:.92rem}
 <body>
 <header>
   <h1>🐾 Rescate Animal Formosa</h1>
-  <button class="principal" id="nuevo">+ Registrar rescate</button>
+  <div><button class="principal" id="perdi">Perdí mi mascota</button> <button class="principal" id="nuevo">Encontré un animal</button></div>
 </header>
 <div id="aviso" hidden></div>
 <div id="filtros">
@@ -61,24 +61,24 @@ label{display:block;margin-top:10px;font-weight:600;font-size:.92rem}
 
 <dialog id="alta">
 <form id="form">
-  <h2>Registrar rescate</h2>
+  <h2 id="titulo"></h2>
   <div class="dos">
     <label>Especie<select name="especie"><option>Perro</option><option>Gato</option><option>Otro</option></select></label>
     <label>Sexo<select name="sexo"><option>No sé</option><option>Macho</option><option>Hembra</option></select></label>
     <label>Tamaño<select name="tamano"><option>Chico</option><option selected>Mediano</option><option>Grande</option></select></label>
-    <label>Estado<select name="estado" id="estado"></select></label>
+    <label id="cajaEstado">Situación<select name="estado" id="estado"></select></label>
   </div>
   <label>Descripción<textarea name="descripcion" rows="3" minlength="5" maxlength="600" required placeholder="Color, edad aproximada, collar, cómo estaba…"></textarea></label>
   <label>Fotos del animal (1 a 4)<input type="file" id="fotosAnimal" accept="image/*" multiple required></label>
-  <label>Fotos del lugar (hasta 4)<input type="file" id="fotosLugar" accept="image/*" multiple></label>
-  <label>Dónde se lo encontró (dirección y barrio)<input name="domicilio" minlength="3" maxlength="200" required></label>
-  <label>Fecha del rescate<input type="date" name="fecha" required></label>
+  <label id="cajaLugar">Fotos del lugar (hasta 4)<input type="file" id="fotosLugar" accept="image/*" multiple></label>
+  <label><span id="lDonde"></span><input name="domicilio" minlength="3" maxlength="200" required></label>
+  <label><span id="lFecha"></span><input type="date" name="fecha" required></label>
   <label>Tocá el mapa para marcar el punto exacto</label>
   <button type="button" id="gps">📍 Usar mi ubicación</button>
   <div id="mini"></div>
   <label>Tu nombre<input name="nombre" minlength="2" maxlength="80" required></label>
   <label>Celular (característica sin 0 y número sin 15)<input name="telefono" inputmode="numeric" placeholder="3704123456" required></label>
-  <label class="check"><input type="checkbox" required> Acepto que mi nombre, mi número y el lugar del hallazgo se vean públicamente.</label>
+  <label class="check"><input type="checkbox" required> Acepto que mi nombre, mi número y el lugar indicado se vean públicamente.</label>
   <p id="error" role="alert"></p>
   <div class="acciones"><button type="button" id="cancelar">Cancelar</button><button class="principal" id="enviar">Enviar</button></div>
 </form>
@@ -90,16 +90,16 @@ label{display:block;margin-top:10px;font-weight:600;font-size:.92rem}
 <script>
 const CENTRO=[-26.1775,-58.1781];
 // color, símbolo y color del texto de cada estado
+const PERDIDO="Perdido: lo buscan",REUNIDO="Reencontrado con su dueño";
 const ESTADOS={
+  [PERDIDO]:{color:"#7c3aed",icono:"🔍",texto:"#fff"},
   "Pendiente de rescate":{color:"#d92d20",icono:"❗",texto:"#fff"},
-  "Rescatado":{color:"#168a45",icono:"🐾",texto:"#fff"},
+  "Encontrado: busca dueño":{color:"#168a45",icono:"🐾",texto:"#fff"},
   "En tránsito":{color:"#facc15",icono:"🏠",texto:"#17231d"},
   "En refugio":{color:"#1d4ed8",icono:"🛖",texto:"#fff"},
-  "En tratamiento":{color:"#7c3aed",icono:"➕",texto:"#fff"},
-  "En adopción":{color:"#db2777",icono:"❤",texto:"#fff"},
-  "Adoptado":{color:"#64748b",icono:"✔",texto:"#fff"}
+  [REUNIDO]:{color:"#64748b",icono:"✔",texto:"#fff"}
 };
-const estilo=e=>ESTADOS[e]||ESTADOS["Adoptado"];
+const estilo=e=>ESTADOS[e]||ESTADOS[REUNIDO];
 const pinHtml=e=>`<div class="huella" style="background:${estilo(e).color};color:${estilo(e).texto}">${estilo(e).icono}</div>`;
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -114,18 +114,21 @@ const marcas=L.layerGroup().addTo(mapa);
 
 const leyenda=L.control({position:"bottomleft"});
 leyenda.onAdd=()=>{
-  const d=L.DomUtil.create("details","leyenda");d.open=true;
+  const d=L.DomUtil.create("details","leyenda");d.open=innerWidth>600;
   d.innerHTML="<summary>Referencias</summary>"+Object.keys(ESTADOS).map(e=>`<div>${pinHtml(e)}${e}</div>`).join("");
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
   return d;
 };
 leyenda.addTo(mapa);
-for(const e in ESTADOS){$("#fEstado").add(new Option(e));$("#estado").add(new Option(e,e,e==="Rescatado",e==="Rescatado"))}
+for(const e in ESTADOS){
+  $("#fEstado").add(new Option(e));
+  if(e!==PERDIDO&&e!==REUNIDO)$("#estado").add(new Option(e,e,e.startsWith("Encontrado"),e.startsWith("Encontrado")));
+}
 
 function aviso(t){$("#aviso").textContent=t;$("#aviso").hidden=false}
 const demo={
-  leer(){try{return JSON.parse(localStorage.getItem("rescates2"))||ejemplos()}catch{return ejemplos()}},
-  guardar(l){localStorage.setItem("rescates2",JSON.stringify(l))}
+  leer(){try{return JSON.parse(localStorage.getItem("rescates3"))||ejemplos()}catch{return ejemplos()}},
+  guardar(l){localStorage.setItem("rescates3",JSON.stringify(l))}
 };
 function fotoEjemplo(icono){
   const c=document.createElement("canvas");c.width=480;c.height=360;const x=c.getContext("2d");
@@ -145,7 +148,7 @@ function ejemplos(){
 const hoy=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const fechaLinda=f=>String(f).split("-").reverse().join("/");
 const fotoSegura=u=>/^(https:\/\/|data:image\/jpeg;base64,)/.test(u);
-const imgs=l=>(l||[]).filter(fotoSegura).map(u=>`<img src="${esc(u)}" alt="Foto del rescate" loading="lazy">`).join("");
+const imgs=l=>(l||[]).filter(fotoSegura).map(u=>`<img src="${esc(u)}" alt="Foto del animal o del lugar" loading="lazy">`).join("");
 const etiqueta=a=>`<span class="estado" style="background:${estilo(a.estado).color};color:${estilo(a.estado).texto}">${esc(a.estado)}</span>`;
 
 async function cargar(){
@@ -177,27 +180,36 @@ function pintar(){
 
 function ver(a){
   const tel="549"+String(a.telefono).replace(/\D/g,"");
-  const msg=encodeURIComponent(`Hola, vi en Rescate Animal Formosa el registro de un ${a.especie.toLowerCase()} encontrado en ${a.domicilio}.`);
+  const busca=a.estado===PERDIDO;
+  const msg=encodeURIComponent(`Hola, vi en Rescate Animal Formosa el aviso de un ${a.especie.toLowerCase()} ${busca?"perdido":"encontrado"} en ${a.domicilio}.`);
   const lugar=imgs(a.fotos_lugar);
   $("#ficha").innerHTML=`<h2>${esc(a.especie)} ${etiqueta(a)}</h2>
   <div class="galeria">${imgs(a.fotos_animal)}</div>
   <p>${esc(a.descripcion)}</p>
-  <p><b>Sexo:</b> ${esc(a.sexo)} · <b>Tamaño:</b> ${esc(a.tamano)}<br><b>Encontrado en:</b> ${esc(a.domicilio)}<br><b>Fecha:</b> ${fechaLinda(esc(a.fecha))}<br><b>Lo encontró:</b> ${esc(a.nombre)}</p>
-  ${lugar?`<h3>Lugar del hallazgo</h3><div class="galeria">${lugar}</div>`:""}
+  <p><b>Sexo:</b> ${esc(a.sexo)} · <b>Tamaño:</b> ${esc(a.tamano)}<br><b>${busca?"Se perdió en":"Encontrado en"}:</b> ${esc(a.domicilio)}<br><b>Fecha:</b> ${fechaLinda(esc(a.fecha))}<br><b>${busca?"Lo busca":"Contacto"}:</b> ${esc(a.nombre)}</p>
+  ${lugar?`<h3>Lugar</h3><div class="galeria">${lugar}</div>`:""}
   <div class="acciones"><button onclick="ficha.close()">Cerrar</button><a class="btn" href="tel:+${tel}">Llamar</a><a class="btn principal" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${msg}">WhatsApp</a></div>`;
   $("#ficha").showModal();
 }
 
 function marcar(lat,lng){punto={lat,lng};if(pin)pin.remove();pin=L.circleMarker([lat,lng],{radius:10,color:"#c2410c",fillOpacity:.8}).addTo(mini)}
 
-$("#nuevo").onclick=()=>{
-  $("#form").reset();$("#error").textContent="";punto=null;
+let perdido=false;
+function abrir(esPerdido){
+  perdido=esPerdido;
+  $("#form").reset();
+  $("#titulo").textContent=perdido?"Perdí mi mascota":"Encontré un animal";
+  $("#lDonde").textContent=perdido?"Dónde se perdió (zona o barrio)":"Dónde se lo encontró (dirección y barrio)";
+  $("#lFecha").textContent=perdido?"Fecha en que se perdió":"Fecha en que lo encontraste";
+  $("#cajaEstado").hidden=$("#cajaLugar").hidden=perdido;$("#error").textContent="";punto=null;
   $("#form").fecha.value=$("#form").fecha.max=hoy();
   $("#alta").showModal();
   if(!mini){mini=L.map("mini");capa().addTo(mini);mini.on("click",e=>marcar(e.latlng.lat,e.latlng.lng))}
   if(pin){pin.remove();pin=null}
   setTimeout(()=>{mini.invalidateSize();mini.setView(CENTRO,13)},50);
-};
+}
+$("#perdi").onclick=()=>abrir(true);
+$("#nuevo").onclick=()=>abrir(false);
 $("#cancelar").onclick=()=>$("#alta").close();
 $("#gps").onclick=()=>{
   if(!navigator.geolocation){$("#error").textContent="Este dispositivo no permite usar la ubicación.";return}
@@ -233,6 +245,7 @@ $("#form").onsubmit=async e=>{
   const fa=$("#fotosAnimal").files,fl=$("#fotosLugar").files;
   const reg=Object.fromEntries(new FormData($("#form")));
   reg.telefono=reg.telefono.replace(/\D/g,"");
+  if(perdido)reg.estado=PERDIDO;
   if(!punto)return err("Marcá el punto en el mapa.");
   if(fa.length>4||fl.length>4)return err("Máximo 4 fotos por grupo.");
   if(reg.telefono.length!==10)return err("El celular debe tener 10 dígitos, por ejemplo 3704123456.");

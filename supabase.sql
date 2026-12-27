@@ -5,7 +5,7 @@ create table public.animales (
   especie text not null check (especie in ('Perro','Gato','Otro')),
   sexo text not null check (sexo in ('Macho','Hembra','No sé')),
   tamano text not null check (tamano in ('Chico','Mediano','Grande')),
-  estado text not null check (estado in ('Pendiente de rescate','Rescatado','En tránsito','En refugio','En tratamiento','En adopción','Adoptado')),
+  estado text not null check (estado in ('Perdido: lo buscan','Pendiente de rescate','Encontrado: busca dueño','En tránsito','En refugio','Reencontrado con su dueño')),
   descripcion text not null check (char_length(descripcion) between 5 and 600),
   domicilio text not null check (char_length(domicilio) between 3 and 200),
   fecha date not null,
