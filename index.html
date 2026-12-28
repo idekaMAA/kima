@@ -8,16 +8,18 @@
 <link rel="icon" type="image/svg+xml" href="iconos/logo.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="iconos/app-192.png">
-<meta name="theme-color" content="#1a73e8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#202124" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1a73e8">
+<!-- MODO OSCURO (desactivado temporalmente): <meta name="theme-color" content="#202124" media="(prefers-color-scheme: dark)"> -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Rescate Animal">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.3.0/dist/maplibre-gl.css" crossorigin="anonymous">
 <style>
-/* Claro: limpio y suave, como Google Maps. Oscuro: gris carbón con acento celeste. */
+/* Claro: limpio y suave, como Google Maps. */
 :root{--acento:#1a73e8;--sobre:#fff;--fondo:#f8f9fa;--panel:#fff;--texto:#202124;--texto2:#5f6368;--borde:#dadce0;--suave:#e8f0fe;--nota:#fef7e0;--sombra:0 1px 2px #3c404333,0 2px 6px 2px #3c404320;--error:#d93025;--degrade:linear-gradient(to bottom,#ffffffeb 0%,#f8f9fab8 55%,transparent 100%);color-scheme:light}
+/* MODO OSCURO (desactivado temporalmente):
 :root.oscuro{--acento:#8ab4f8;--sobre:#202124;--fondo:#202124;--panel:#303134;--texto:#e8eaed;--texto2:#9aa0a6;--borde:#5f6368;--suave:#394457;--nota:#3c3a2c;--sombra:0 1px 3px #0009,0 4px 8px 3px #0005;--error:#f28b82;--degrade:linear-gradient(to bottom,#0d0f12eb 0%,#202124b8 55%,transparent 100%);color-scheme:dark}
+*/
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;font:16px/1.45 Roboto,"Google Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--fondo);color:var(--texto);-webkit-font-smoothing:antialiased}
@@ -56,9 +58,9 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .maplibregl-canvas-container.maplibregl-interactive:active{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' stroke='%23000' stroke-width='1.8' stroke-linejoin='round' d='M8 12.5v-2.2a1.3 1.3 0 0 1 2.6 0v.7v-1.2a1.3 1.3 0 0 1 2.6 0v1.2v-.8a1.3 1.3 0 0 1 2.6 0v1v-.4a1.3 1.3 0 0 1 2.6 0v3.8a5.8 5.8 0 0 1-5.8 5.8H11a5.2 5.2 0 0 1-4.5-2.6L5 15.2a1.3 1.3 0 0 1 2.2-1.4L8 14.8Z'/%3E%3C/svg%3E") 12 12,grabbing}
 .maplibregl-ctrl-group{background:var(--panel)!important;border:0!important;box-shadow:var(--sombra)!important;border-radius:12px!important;overflow:hidden}
 .maplibregl-ctrl-group button{width:40px!important;height:40px!important;border-color:var(--borde)!important;background:none!important;border-radius:0!important}
-.oscuro .maplibregl-ctrl-icon{filter:invert(.9)}
+/* MODO OSCURO (desactivado temporalmente): .oscuro .maplibregl-ctrl-icon{filter:invert(.9)} */
 .maplibregl-ctrl-attrib{background:#fff8!important;color:var(--texto2)!important;font-size:10px}
-.oscuro .maplibregl-ctrl-attrib{background:#202124aa!important}
+/* MODO OSCURO (desactivado temporalmente): .oscuro .maplibregl-ctrl-attrib{background:#202124aa!important} */
 .maplibregl-ctrl-attrib a{color:inherit!important}
 #lista{overflow-y:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:16px;scroll-snap-type:y proximity}
 .tarjeta{flex:none;position:relative;width:min(420px,100%);height:min(560px,100%);border-radius:24px;overflow:hidden;background:var(--panel);box-shadow:var(--sombra);scroll-snap-align:start}
@@ -123,7 +125,7 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 <div id="vistas">
 <div id="barra">
   <h1 class="oculto">Rescate Animal Formosa</h1>
-  <div class="busca"><span class="logo" data-ico="huella" aria-hidden="true"></span><input type="search" id="buscar" placeholder="Buscar en Rescate Animal Formosa" aria-label="Buscar por barrio o descripción"><button id="btnFeedback" type="button" data-ico="mensaje" title="Enviar sugerencia o reportar error" aria-label="Enviar sugerencia o reportar error"></button><button id="tema" type="button" aria-label="Cambiar modo claro u oscuro"></button></div>
+  <div class="busca"><span class="logo" data-ico="huella" aria-hidden="true"></span><input type="search" id="buscar" placeholder="Buscar en Rescate Animal Formosa" aria-label="Buscar por barrio o descripción"><button id="btnFeedback" type="button" data-ico="mensaje" title="Enviar sugerencia o reportar error" aria-label="Enviar sugerencia o reportar error"></button><!-- MODO OSCURO (desactivado temporalmente): <button id="tema" type="button" aria-label="Cambiar modo claro u oscuro"></button> --></div>
   <div class="chips" id="cEstado" aria-label="Filtrar por estado"></div>
   <div class="chips" id="cEspecie" aria-label="Filtrar por especie"><label class="chip fecha" data-ico="calendario">Desde <input type="date" id="fDesde"></label></div>
   <div id="aviso" hidden></div>
@@ -232,10 +234,12 @@ const db=!DEMO&&C.SUPABASE_URL&&C.SUPABASE_ANON_KEY?supabase.createClient(C.SUPA
 let animales=[],punto=null,pin=null,mini=null,marcas=[];
 
 // Mapas vectoriales de OpenFreeMap (datos de OpenStreetMap), gratis y sin API key.
-let guardado=null;try{guardado=localStorage.getItem("tema")}catch{}
-const esOscuroInicial=guardado?guardado==="oscuro":matchMedia("(prefers-color-scheme: dark)").matches;
-document.documentElement.classList.toggle("oscuro",esOscuroInicial);
-const estiloMapa=()=>"https://tiles.openfreemap.org/styles/"+(document.documentElement.classList.contains("oscuro")?"dark":"bright");
+// MODO OSCURO (desactivado temporalmente):
+// let guardado=null;try{guardado=localStorage.getItem("tema")}catch{}
+// const esOscuroInicial=guardado?guardado==="oscuro":matchMedia("(prefers-color-scheme: dark)").matches;
+// document.documentElement.classList.toggle("oscuro",esOscuroInicial);
+// const estiloMapa=()=>"https://tiles.openfreemap.org/styles/"+(document.documentElement.classList.contains("oscuro")?"dark":"bright");
+const estiloMapa=()=>"https://tiles.openfreemap.org/styles/bright";
 let estiloActual=estiloMapa();
 const mapa=new maplibregl.Map({container:"mapa",style:estiloActual,center:CENTRO_ML,zoom:13,attributionControl:{compact:true}});
 mapa.addControl(new maplibregl.NavigationControl({showCompass:false}),"bottom-right");
@@ -326,13 +330,14 @@ function pintar(){
 }
 // El feed empieza debajo de la barra flotante.
 new ResizeObserver(()=>{$("#lista").style.paddingTop=$("#barra").offsetHeight-12+"px"}).observe($("#barra"));
-function tema(oscuro){
-  document.documentElement.classList.toggle("oscuro",oscuro);$("#tema").innerHTML=ico(oscuro?"sol":"luna");
-  const nuevo=estiloMapa();
-  if(nuevo!==estiloActual){estiloActual=nuevo;mapa.setStyle(nuevo);if(mini)mini.setStyle(nuevo)}
-}
-tema(esOscuroInicial);
-$("#tema").onclick=()=>{const o=!document.documentElement.classList.contains("oscuro");tema(o);try{localStorage.setItem("tema",o?"oscuro":"claro")}catch{}};
+// MODO OSCURO (desactivado temporalmente):
+// function tema(oscuro){
+//   document.documentElement.classList.toggle("oscuro",oscuro);$("#tema").innerHTML=ico(oscuro?"sol":"luna");
+//   const nuevo=estiloMapa();
+//   if(nuevo!==estiloActual){estiloActual=nuevo;mapa.setStyle(nuevo);if(mini)mini.setStyle(nuevo)}
+// }
+// tema(esOscuroInicial);
+// $("#tema").onclick=()=>{const o=!document.documentElement.classList.contains("oscuro");tema(o);try{localStorage.setItem("tema",o?"oscuro":"claro")}catch{}};
 function vista(feed){
   $("#lista").hidden=!feed;$("#mapa").hidden=feed;
   $("#vFeed").setAttribute("aria-pressed",feed);$("#vMapa").setAttribute("aria-pressed",!feed);
