@@ -34,7 +34,7 @@ button:hover,.btn:hover{background:var(--suave)}
 input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--borde);border-radius:8px;background:var(--panel);color:inherit;width:100%}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--acento);outline-offset:-1px;border-color:transparent}
 body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
-#barra{position:absolute;top:0;left:0;right:0;z-index:1000;padding:12px 12px 26px;display:flex;flex-direction:column;gap:10px;background:var(--degrade);pointer-events:none}
+#barra{position:absolute;top:0;left:0;right:0;z-index:1000;padding:12px 12px 26px;display:flex;flex-direction:column;gap:10px;background:var(--degrade) top/100% 155px no-repeat;pointer-events:none}
 #barra>*{pointer-events:auto}
 .ico{width:1.3em;height:1.3em;flex:none;display:inline-block;vertical-align:-.22em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .busca{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:99px;padding:3px 6px 3px 16px;box-shadow:var(--sombra)}
@@ -91,29 +91,29 @@ nav button[aria-pressed=true]{background:var(--suave);color:var(--acento);font-w
 nav #publicar{flex:1.15;max-width:195px;background:var(--acento2);color:var(--sobre);font-weight:700;font-size:.95rem;box-shadow:var(--sombra)}
 nav #publicar:hover{background:var(--acento);color:var(--sobre)}
 @media (max-width:440px){nav{gap:4px;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}nav button{min-height:46px;padding:10px 6px;font-size:.82rem;gap:4px}nav button .ico{width:19px;height:19px}nav #publicar{font-size:.85rem}}
-#btnGuia{align-self:flex-start;width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid #22312524;background:#fdba74;color:var(--texto);font-weight:700;font-size:1.15rem;line-height:1;display:grid;place-items:center;box-shadow:var(--sombra)}
-#btnGuia:hover{background:#fca552}
-#guia{align-self:flex-start;width:100%;max-width:420px;background:#fdba74;color:var(--texto);border-radius:20px;padding:14px 16px;box-shadow:0 6px 20px #2231252e;border:1px solid #2231251a}
+#btnGuia{align-self:flex-start;width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid #fdba74;background:#fed7aa;color:var(--texto);font-weight:700;font-size:1.15rem;line-height:1;display:grid;place-items:center;box-shadow:var(--sombra)}
+#btnGuia:hover{background:#fdba74}
+#guia{align-self:flex-start;width:100%;max-width:420px;background:#ffedd5;color:var(--texto);border-radius:20px;padding:14px 16px;box-shadow:0 6px 20px #22312524;border:1.5px solid #fdba74}
 .guia-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .guia-top b{font-size:1rem;font-weight:700}
-.guia-x{flex:none;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#ffffff66;color:var(--texto);display:grid;place-items:center}
-.guia-x:hover{background:#ffffffaa}
+.guia-x{flex:none;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#ffffffa6;color:var(--texto);display:grid;place-items:center}
+.guia-x:hover{background:#fff}
 .guia-x .ico{width:15px;height:15px}
 .guia-pasos{display:flex;flex-direction:column;gap:8px}
-.guia-paso{background:#ffffff8c;border-radius:14px;padding:10px 12px;font-size:.88rem;line-height:1.4}
+.guia-paso{background:#ffffffb8;border-radius:14px;padding:10px 12px;font-size:.88rem;line-height:1.4}
 .guia-paso strong{display:block;font-size:.9rem;font-weight:600;margin-bottom:2px}
 .guia-pie{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
 .guia-puntos{display:flex;gap:5px;align-items:center}
-.guia-puntos i{width:7px;height:7px;border-radius:50%;background:#22312540;transition:background .15s,width .15s}
+.guia-puntos i{width:7px;height:7px;border-radius:50%;background:#22312533;transition:background .15s,width .15s}
 .guia-puntos i.on{width:18px;border-radius:99px;background:var(--acento)}
 .guia-btns{display:flex;gap:6px;align-items:center;margin-left:auto}
 #guia .g-omitir{background:none;border:0;padding:6px 10px;font-size:.84rem;font-weight:600;color:var(--texto);text-decoration:underline;text-underline-offset:3px}
-#guia .g-omitir:hover{background:#ffffff4d}
-#guia .g-sec{background:#ffffff99;border:0;padding:7px 12px;font-size:.84rem;font-weight:600;color:var(--texto)}
+#guia .g-omitir:hover{background:#ffffff66}
+#guia .g-sec{background:#ffffffb8;border:0;padding:7px 12px;font-size:.84rem;font-weight:600;color:var(--texto)}
 #guia .g-sec:hover{background:#fff}
 #guia .g-pri{background:var(--acento);border:0;padding:7px 14px;font-size:.84rem;font-weight:600;color:var(--sobre)}
 #guia .g-pri:hover{background:#2f4333}
-@media (min-width:768px){#guia{width:min(33.33vw,430px);min-width:300px;max-width:none}.guia-puntos,#guiaAnt,#guiaSig{display:none!important}.guia-paso{display:block!important}}
+@media (min-width:768px){#guia{width:min(33.33vw,430px);min-width:300px;max-width:none}.guia-puntos,#guiaAnt,#guiaSig,#guiaOmitir{display:none!important}.guia-paso{display:block!important}}
 @media (max-width:767px){.guia-paso{display:none}.guia-paso.activo{display:block}#guiaOk{display:none}}
 .mio,.editar{border:1px solid var(--borde);border-radius:16px;padding:12px;margin-bottom:10px}
 .editar{background:var(--suave);border-color:transparent;margin-top:12px}
