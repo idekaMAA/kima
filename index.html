@@ -218,7 +218,7 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 const CENTRO=[-26.1775,-58.1781],CENTRO_ML=[-58.1781,-26.1775];
 // Íconos SVG minimalistas (archivos individuales en la carpeta iconos/).
 const ICONS=new Set(["huella","huella-aviso","lupa","alerta","casa","refugio","check","perro","gato","calendario","mapa","feed","lista","mas","pin","sol","luna","editar","aviso","reloj","ojo","recargar","mensaje","cerrar"]);
-const ico=k=>ICONS.has(k)?`<span class="ico" style="--i:url('iconos/${k}.svg')" aria-hidden="true"></span>`:"";
+const ico=k=>ICONS.has(k)?`<span class="ico" style="--i:url('iconos/${k}.svg?v=5')" aria-hidden="true"></span>`:"";
 document.querySelectorAll("[data-ico]").forEach(el=>el.insertAdjacentHTML("afterbegin",ico(el.dataset.ico)));
 
 // color, ícono y color del texto de cada estado
