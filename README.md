@@ -37,5 +37,16 @@ Mapas vectoriales de [OpenFreeMap](https://openfreemap.org/) (Bright en modo cla
 El botón de mensaje en la barra de búsqueda (y en *Mis reportes*) permite enviar sugerencias, errores o consultas sin iniciar sesión. Los mensajes son privados (el público solo puede insertar, nunca leer) y se revisan en Supabase > Table Editor > `feedback`.
 Para activarlo (una sola vez), ejecutá el último bloque de `supabase.sql` ("Feedback / sugerencias") en SQL Editor.
 
+## Diseño, semántica de colores y UX
+- **Identidad:** **KiMa** (en honor a Kira y Mamo) usa una paleta verde naturaleza (`#223125` y `#729969`) con tipografía **Roboto** e íconos SVG minimalistas de 4 dedos en `iconos/*.svg`.
+- **Código de colores de estados:**
+  - **Rojo (`#d92d20`, texto blanco)** — *Pendiente de rescate*: alerta máxima para rescatar lo antes posible.
+  - **Naranja suave (`#fdba74`)** — *En tránsito*: alerta media (hogar temporal por poco tiempo).
+  - **Amarillo suave (`#f7dc94`)** — *Encontrado: busca dueño*: advertencia de animal encontrado buscando a su familia.
+  - **Morado suave (`#d8b4fe`)** — *Perdido: lo buscan*: diferenciado visualmente del caso inverso.
+  - **Celeste suave (`#93c5fd`)** — *En refugio*: animales resguardados en refugios.
+  - **Verde suave (`#74c69d`)** — *Reencontrado con su dueño*: cierre positivo al volver con su familia.
+- **Leyes de UX aplicadas:** **Fitts** (botones clave abajo al alcance del pulgar), **Hick** (sin registro ni cuentas; 2 opciones simples al publicar), **Jakob** (patrones familiares de Google Maps y WhatsApp) y **accesibilidad visual** (color + ícono + texto en cada estado).
+
 ## Documentación completa
-Ver `DOCUMENTACION.docx` (y los diagramas en `docs/diagramas/`): incluye requisitos funcionales y no funcionales, flujo principal, tabla de decisión, DC, DFD, diccionario de datos, tabla de eventos, DER, tabla de atributos, casos de uso, historial de commits y límites de GitHub Pages vs. Supabase.
+Ver `DOCUMENTACION.docx` (y los diagramas en `docs/diagramas/`): incluye requisitos funcionales y no funcionales, flujo principal, tabla de decisión, DC, DFD, diccionario de datos, tabla de eventos, DER, tabla de atributos, casos de uso, historial de commits, límites de GitHub Pages vs. Supabase y decisiones de diseño/UX.
