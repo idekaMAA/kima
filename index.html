@@ -230,8 +230,7 @@ const pinHtml=e=>`<div class="pin" style="background:${estilo(e).color};color:${
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const C=window.CONFIG||{};
-const DEMO=new URLSearchParams(location.search).has("demo");
-const db=!DEMO&&C.SUPABASE_URL&&C.SUPABASE_ANON_KEY?supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY):null;
+const db=C.SUPABASE_URL&&C.SUPABASE_ANON_KEY?supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY):null;
 let animales=[],punto=null,pin=null,mini=null,marcas=[];
 
 // Mapas vectoriales de OpenFreeMap (datos de OpenStreetMap), gratis y sin API key.
@@ -265,47 +264,17 @@ function chips(id,grupo,opciones){
 chips("#cEstado","estado",[["","Todos"],...Object.entries(ESTADOS).map(([e,v])=>[e,e,v.color,v.icono])]);
 chips("#cEspecie","especie",[["","Todas las especies"],["Perro","Perros","","perro"],["Gato","Gatos","","gato"],["Otro","Otros","","huella"]]);
 function aviso(t,k=""){const a=$("#aviso");a.innerHTML=(k?ico(k)+" ":"")+esc(t);a.hidden=false;$(".busca .logo").innerHTML=ico("huella-aviso")}
-const demo={
-  leer(){try{return JSON.parse(localStorage.getItem("rescates4"))||ejemplos()}catch{return ejemplos()}},
-  guardar(l){localStorage.setItem("rescates4",JSON.stringify(l))}
-};
-function fotoEjemplo(titulo,subtitulo,fondo="#e6efe4"){
-  const c=document.createElement("canvas");c.width=640;c.height=480;const x=c.getContext("2d");
-  x.fillStyle=fondo;x.fillRect(0,0,640,480);x.textAlign="center";
-  x.fillStyle="#223125";x.font="600 44px sans-serif";x.fillText(titulo,320,220);
-  x.fillStyle="#526356";x.font="22px sans-serif";x.fillText(subtitulo,320,268);
-  return c.toDataURL("image/jpeg",.75);
-}
-// Datos ficticios realistas de todos los estados (solo para el modo ?demo).
-function ejemplos(){
-  const ahora=new Date().toISOString();
-  const casos=[
-    {estado:PERDIDO,especie:"Perro",sexo:"Macho",tamano:"Mediano",fecha:"2026-12-20",domicilio:"Barrio San Martín (zona plaza)",descripcion:"Perro mestizo marrón claro con collar azul, responde a Toby. Se asustó con la tormenta.",lat:-26.183,lng:-58.175,nombre:"Ejemplo 1"},
-    {estado:"Pendiente de rescate",especie:"Gato",sexo:"Hembra",tamano:"Chico",fecha:"2026-12-22",domicilio:"Barrio Liborsi, calle Maipú al 400",descripcion:"Gatita gris atigrada refugiada en un techo bajo, necesita traslado urgente.",lat:-26.171,lng:-58.191,nombre:"Ejemplo 2"},
-    {estado:"Encontrado: busca dueño",especie:"Perro",sexo:"Hembra",tamano:"Grande",fecha:"2026-12-24",domicilio:"Barrio Independencia, Av. 25 de Mayo",descripcion:"Perra labradora dorada muy dócil, tenía pretal rojo gastado. Está resguardada y con agua.",lat:-26.179,lng:-58.165,nombre:"Ejemplo 3"},
-    {estado:"En tránsito",especie:"Gato",sexo:"Macho",tamano:"Chico",fecha:"2026-12-25",domicilio:"Villa del Rosario, cerca de la escuela",descripcion:"Cachorro negro con patitas blancas, ya revisado por veterinario, en hogar de tránsito.",lat:-26.166,lng:-58.172,nombre:"Ejemplo 4"},
-    {estado:"En refugio",especie:"Otro",sexo:"No sé",tamano:"Chico",fecha:"2026-12-26",domicilio:"Barrio Guadalupe, manzana 14",descripcion:"Conejito blanco encontrado en la vereda tras la lluvia, al cuidado de un refugio local.",lat:-26.191,lng:-58.184,nombre:"Ejemplo 5"},
-    {estado:REUNIDO,especie:"Perro",sexo:"Macho",tamano:"Chico",fecha:hoy(),domicilio:"Centro, Av. 9 de Julio y Rivadavia",descripcion:"Caniche blanco encontrado desorientado; ya volvió con su familia gracias al aviso.",lat:-26.184,lng:-58.169,nombre:"Ejemplo 6"}
-  ];
-  return casos.map((c,i)=>({...c,id:i+1,telefono:"1234567890",creado:ahora,publicado:ahora,actualizado:ahora,
-    historial:[{estado:c.estado,fecha:ahora}],fotos_lugar:[],
-    fotos_animal:[fotoEjemplo(c.especie,c.estado)]}));
-}
 const hoy=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const fechaLinda=f=>String(f).split("-").reverse().join("/");
-const fotoSegura=u=>/^(https:\/\/|data:image\/jpeg;base64,)/.test(u);
+const fotoSegura=u=>/^https:\/\//.test(u);
 const imgs=l=>(l||[]).filter(fotoSegura).map(u=>`<img src="${esc(u)}" alt="Foto del animal o del lugar" loading="lazy">`).join("");
 const etiqueta=a=>`<span class="estado" style="background:${estilo(a.estado).color};color:${estilo(a.estado).texto}">${ico(estilo(a.estado).icono)}${esc(a.estado)}</span>`;
 
 async function cargar(){
-  if(db){
-    const{data,error}=await db.from("animales").select("id,creado,actualizado,publicado,especie,sexo,tamano,estado,descripcion,domicilio,fecha,lat,lng,nombre,telefono,fotos_animal,fotos_lugar").order("creado",{ascending:false});
-    if(error)aviso("No se pudieron cargar los registros. Probá de nuevo en un rato.");
-    animales=data||[];
-  }else{
-    aviso("MODO DEMO: lo que cargues se guarda solo en este navegador y nadie más lo ve.");
-    animales=demo.leer();
-  }
+  if(!db){aviso("Falta configurar la conexión en config.js.","aviso");return}
+  const{data,error}=await db.from("animales").select("id,creado,actualizado,publicado,especie,sexo,tamano,estado,descripcion,domicilio,fecha,lat,lng,nombre,telefono,fotos_animal,fotos_lugar").order("creado",{ascending:false});
+  if(error)aviso("No se pudieron cargar los registros. Probá de nuevo en un rato.","aviso");
+  animales=data||[];
   animales.forEach(a=>{a._q=sinTildes(a.domicilio+" "+a.descripcion)});
   pintar();
 }
@@ -362,7 +331,7 @@ $("#buscar").oninput=()=>{clearTimeout(tBuscar);tBuscar=setTimeout(pintar,150)};
 $("#fDesde").onchange=pintar;
 
 // ---- Mis reportes: la clave de cada uno queda guardada en este dispositivo ----
-const LLAVE=DEMO?"misDemo":"misReportes";
+const LLAVE="misReportes";
 const misLeer=()=>{try{return JSON.parse(localStorage.getItem(LLAVE))||[]}catch{return[]}};
 const misGuardar=l=>{try{localStorage.setItem(LLAVE,JSON.stringify(l))}catch{}actualizarBotonMios()};
 const actualizarBotonMios=()=>{const n=misLeer().length;$("#vMios").innerHTML=ico("lista")+(n?`Mis reportes (${n})`:"Mis reportes")};
@@ -374,9 +343,9 @@ const PENDIENTE="Pendiente de rescate",VENCE=24; // horas sin confirmar un pendi
 const confirmado=a=>a.estado===PENDIENTE&&a.actualizado?`<p>${horas(a.actualizado)>=VENCE?ico("aviso")+" ":""}Confirmado ${hace(a.actualizado)}. Llamá antes de ir.</p>`:"";
 
 async function misDatos(){
+  if(!db)return[];
   const guardados=misLeer();let cambio=false;
   const res=await Promise.all(guardados.map(async m=>{
-    if(!db){const a=demo.leer().find(x=>x.clave===m.clave);return a?{...a,aprobado:true,clave:m.clave}:null}
     const{data}=await db.rpc("mi_reporte",{p_clave:m.clave});
     if(data&&data[0]){if(m.id!==data[0].id){m.id=data[0].id;cambio=true}return{...data[0],clave:m.clave}}
     return null;
@@ -385,13 +354,9 @@ async function misDatos(){
   return res.filter(Boolean);
 }
 async function cambiar(clave,estado,refrescarMios=true){
-  if(db){
-    const{data,error}=await db.rpc("actualizar_estado",{p_clave:clave,p_estado:estado});
-    if(error||!data){alert("No se pudo actualizar. Probá de nuevo.");return false}
-  }else{
-    const l=demo.leer(),a=l.find(x=>x.clave===clave);
-    if(a){const ahora=new Date().toISOString();if(a.estado!==estado)(a.historial||=[]).push({estado,fecha:ahora});a.estado=estado;a.actualizado=ahora;demo.guardar(l)}
-  }
+  if(!db)return false;
+  const{data,error}=await db.rpc("actualizar_estado",{p_clave:clave,p_estado:estado});
+  if(error||!data){alert("No se pudo actualizar. Probá de nuevo.");return false}
   await cargar();
   aviso("Estado actualizado.","check");
   if(refrescarMios)await verMios();
@@ -408,8 +373,8 @@ async function verMios(){
   l.forEach((a,i)=>{
     const d=document.createElement("div");d.className="mio";
     const opciones=opcionesEstado(a.estado);
-    const enlace=location.origin+location.pathname+"?r="+a.clave+(DEMO?"&demo":"");
-    d.innerHTML=`<b>${esc(a.especie)}</b> · ${esc(a.domicilio)}<br><small>${a.aprobado?ico("check")+" Publicado":ico("reloj")+" Esperando revisión"} · actualizado ${hace(a.actualizado)}${db?` · ${ico("ojo")} ${a.vistas||0} aperturas`:""}</small>${necesita(a)?`<p>${ico("aviso")} Necesita actualización</p>`:""}${trazas[i]}
+    const enlace=location.origin+location.pathname+"?r="+a.clave;
+    d.innerHTML=`<b>${esc(a.especie)}</b> · ${esc(a.domicilio)}<br><small>${a.aprobado?ico("check")+" Publicado":ico("reloj")+" Esperando revisión"} · actualizado ${hace(a.actualizado)} · ${ico("ojo")} ${a.vistas||0} aperturas</small>${necesita(a)?`<p>${ico("aviso")} Necesita actualización</p>`:""}${trazas[i]}
       <select aria-label="Estado">${opciones.map(e=>`<option${e===a.estado?" selected":""}>${e}</option>`).join("")}</select>
       <button class="principal">Guardar / confirmar estado</button>
       <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Mi enlace privado para actualizar el reporte: "+enlace)}">Guardar enlace privado</a>`;
@@ -421,7 +386,7 @@ async function verMios(){
 const fechaHora=f=>new Date(f).toLocaleString("es-AR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 const necesita=a=>a.estado!==REUNIDO&&horas(a.actualizado)>=(a.estado===PENDIENTE?VENCE:24*7);
 async function historial(a){
-  if(!db)return a.historial||[];
+  if(!db)return[];
   const{data}=await db.from("historial").select("estado,fecha").eq("animal_id",a.id).order("fecha");
   return data||[];
 }
@@ -534,8 +499,7 @@ async function achicar(file,max){
 async function subir(files){
   const urls=[];
   for(const file of files){
-    const c=await achicar(file,db?1280:640);
-    if(!db){urls.push(c.toDataURL("image/jpeg",.7));continue}
+    const c=await achicar(file,1280);
     const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.8));
     const nombre=crypto.randomUUID()+".jpg";
     const{error}=await db.storage.from("fotos").upload(nombre,blob,{contentType:"image/jpeg"});
@@ -548,6 +512,7 @@ async function subir(files){
 $("#form").onsubmit=async e=>{
   e.preventDefault();
   const err=t=>$("#error").textContent=t;err("");
+  if(!db)return err("Falta configurar la conexión en config.js.");
   const fa=$("#fotosAnimal").files,fl=$("#fotosLugar").files;
   const reg=Object.fromEntries(new FormData($("#form")));
   reg.telefono=reg.telefono.replace(/\D/g,"");
@@ -561,20 +526,13 @@ $("#form").onsubmit=async e=>{
   $("#enviar").disabled=true;$("#enviar").textContent="Enviando…";
   try{
     Object.assign(reg,punto,{fotos_animal:await subir(fa),fotos_lugar:await subir(fl)});
-    if(db){
-      let{error}=await db.from("animales").insert(reg);
-      // Si la base todavía no tiene la columna del correo, se guarda igual (avisará por WhatsApp).
-      if(error&&reg.email&&/email/i.test(error.message||"")){delete reg.email;({error}=await db.from("animales").insert(reg))}
-      if(error)throw error;
-      misGuardar([...misLeer(),{clave:reg.clave,esperando:true}]);
-      misDatos();
-      aviso(`¡Gracias! Se publica cuando lo revisemos. Te avisamos ${reg.email?"a "+reg.email:"por WhatsApp"} y también podés seguirlo en Mis reportes.`);
-    }else{
-      reg.creado=reg.publicado=reg.actualizado=new Date().toISOString();reg.historial=[{estado:reg.estado,fecha:reg.creado}];
-      const l=demo.leer();l.unshift(reg);demo.guardar(l);
-      misGuardar([...misLeer(),{clave:reg.clave,esperando:false}]);
-      await cargar();
-    }
+    let{error}=await db.from("animales").insert(reg);
+    // Si la base todavía no tiene la columna del correo, se guarda igual (avisará por WhatsApp).
+    if(error&&reg.email&&/email/i.test(error.message||"")){delete reg.email;({error}=await db.from("animales").insert(reg))}
+    if(error)throw error;
+    misGuardar([...misLeer(),{clave:reg.clave,esperando:true}]);
+    misDatos();
+    aviso(`¡Gracias! Se publica cuando lo revisemos. Te avisamos ${reg.email?"a "+reg.email:"por WhatsApp"} y también podés seguirlo en Mis reportes.`);
     $("#alta").close();
   }catch(x){console.error(x);err("No se pudo guardar. Revisá la conexión o probá con menos fotos.")}
   finally{$("#enviar").disabled=false;$("#enviar").textContent="Enviar"}
@@ -583,7 +541,7 @@ $("#form").onsubmit=async e=>{
 const r=new URLSearchParams(location.search).get("r");
 if(r&&/^[0-9a-f-]{36}$/i.test(r)&&!misLeer().some(m=>m.clave===r))misGuardar([...misLeer(),{clave:r}]);
 // la clave no queda a la vista en la barra de direcciones
-if(r)history.replaceState(null,"",location.pathname+(DEMO?"?demo":""));
+if(r)history.replaceState(null,"",location.pathname);
 // Detecta nuevas versiones publicadas y ofrece recargar la pestaña automáticamente.
 let firmaInicial=null,timerAct=null;
 async function firmaPagina(){
@@ -611,14 +569,14 @@ $("#btnFeedback").onclick=$("#fbMios").onclick=abrirFeedback;
 $("#fbCancelar").onclick=()=>$("#dlgFeedback").close();
 $("#formFeedback").onsubmit=async e=>{
   e.preventDefault();$("#fbError").textContent="";
+  if(!db){$("#fbError").textContent="Falta configurar la conexión en config.js.";return}
   const f=Object.fromEntries(new FormData($("#formFeedback")));
   f.mensaje=f.mensaje.trim();f.contacto=f.contacto.trim();if(!f.contacto)delete f.contacto;
   if(f.mensaje.length<5){$("#fbError").textContent="Escribí al menos 5 caracteres.";return}
   f.contexto=`${document.documentElement.classList.contains("oscuro")?"oscuro":"claro"} · ${innerWidth}x${innerHeight} · ${$("#lista").hidden?"mapa":"feed"}`;
   $("#fbEnviar").disabled=true;$("#fbEnviar").textContent="Enviando…";
   try{
-    if(db){const{error}=await db.from("feedback").insert(f);if(error)throw error}
-    else{const l=JSON.parse(localStorage.getItem("feedbackDemo")||"[]");l.unshift({...f,creado:new Date().toISOString()});localStorage.setItem("feedbackDemo",JSON.stringify(l))}
+    const{error}=await db.from("feedback").insert(f);if(error)throw error;
     $("#dlgFeedback").close();
     aviso("¡Gracias por tu comentario! Lo vamos a revisar.","check");
   }catch(x){console.error(x);$("#fbError").textContent="No se pudo enviar. Probá de nuevo en un rato."}
