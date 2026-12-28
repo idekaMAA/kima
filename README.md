@@ -27,7 +27,7 @@ Para activarlo (una sola vez):
 5. WhatsApp es opcional: necesita WhatsApp Cloud API de Meta con una plantilla aprobada (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_PLANTILLA`). Sin eso, los avisos por WhatsApp quedan en la tabla `notificaciones` con el error, para mandarlos a mano.
 
 ## Mapa
-Mapas vectoriales de [OpenFreeMap](https://openfreemap.org/) (Liberty en modo claro, Dark en modo oscuro) con MapLibre GL JS y datos de OpenStreetMap; gratis, sin clave ni límites. El cursor del mapa usa una manito blanca con contorno negro visible en ambos modos.
+Mapas vectoriales de [OpenFreeMap](https://openfreemap.org/) (Bright en modo claro, Dark en modo oscuro) con MapLibre GL JS y datos de OpenStreetMap; gratis, sin clave ni límites. El cursor del mapa usa una manito blanca con contorno negro visible en ambos modos.
 
 ## Íconos y actualizaciones
 - Los 24 íconos minimalistas están en `iconos/*.svg` (incluye `huella.svg`, `huella-aviso.svg`, `logo.svg` como favicon adaptativo y `mensaje.svg` para sugerencias).
