@@ -33,11 +33,13 @@ button:hover,.btn:hover{background:var(--suave)}
 .principal:hover{background:var(--acento);color:var(--sobre);border-color:var(--acento);box-shadow:var(--sombra)}
 input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--borde);border-radius:8px;background:var(--panel);color:inherit;width:100%}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--acento);outline-offset:-1px;border-color:transparent}
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+html,body{height:100%;overflow:hidden}
+body{position:fixed;inset:0;display:flex;flex-direction:column}
 #barra{position:absolute;top:0;left:0;right:0;z-index:1000;padding:12px 12px 26px;display:flex;flex-direction:column;gap:10px;background:var(--degrade) top/100% 155px no-repeat;pointer-events:none}
 #barra>*{pointer-events:auto}
+.top-row{display:flex;align-items:center;gap:8px}
 .ico{width:1.3em;height:1.3em;flex:none;display:inline-block;vertical-align:-.22em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
-.busca{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:99px;padding:3px 6px 3px 16px;box-shadow:var(--sombra)}
+.busca{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:99px;padding:3px 6px 3px 16px;box-shadow:var(--sombra)}
 .busca .logo{display:grid;place-items:center;color:var(--acento)}
 .busca .logo .ico{width:24px;height:24px}
 #buscar{border:0;background:none;padding:10px 4px;outline:0}
@@ -53,7 +55,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 #actualizacion{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--panel);border:1.5px solid var(--acento);border-radius:14px;padding:8px 12px;font-size:.84rem;box-shadow:var(--sombra)}
 .act-acciones{display:flex;gap:6px;flex-wrap:wrap}
 #actualizacion button{padding:6px 12px;font-size:.82rem;display:inline-flex;align-items:center;gap:5px}
-#vistas{flex:1;min-height:0;position:relative}
+#vistas{flex:1;min-height:0;position:relative;overflow:hidden}
 #mapa,#lista{position:absolute;inset:0}
 #mapa,#mini{background:var(--fondo)}
 .maplibregl-map{font:inherit}
@@ -84,15 +86,15 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .pin .ico{width:22px;height:22px}
 .rotulo{margin-top:6px;background:var(--panel);color:var(--texto);border-radius:99px;box-shadow:var(--sombra);font-weight:500;font-size:.75rem;padding:2px 8px;white-space:nowrap}
 .fecha input{border:0;padding:0;width:auto;font-size:.85rem;background:none;color:inherit}
-nav{display:flex;justify-content:center;align-items:center;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--panel);box-shadow:0 -1px 4px #3c404322;z-index:1001}
+nav{flex:none;display:flex;justify-content:center;align-items:center;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--panel);box-shadow:0 -1px 4px #3c404322;z-index:1001}
 nav button{flex:1;max-width:170px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:99px;padding:11px 12px;font-size:.92rem;font-weight:500;color:var(--texto2);background:none;white-space:nowrap}
 nav button .ico{width:22px;height:22px}
 nav button[aria-pressed=true]{background:var(--suave);color:var(--acento);font-weight:600}
 nav #publicar{flex:1.15;max-width:195px;background:var(--acento2);color:var(--sobre);font-weight:700;font-size:.95rem;box-shadow:var(--sombra)}
 nav #publicar:hover{background:var(--acento);color:var(--sobre)}
 @media (max-width:440px){nav{gap:4px;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}nav button{min-height:46px;padding:10px 6px;font-size:.82rem;gap:4px}nav button .ico{width:19px;height:19px}nav #publicar{font-size:.85rem}}
-#btnGuia{align-self:flex-start;width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid #fdba74;background:#fed7aa;color:var(--texto);font-weight:700;font-size:1.15rem;line-height:1;display:grid;place-items:center;box-shadow:var(--sombra)}
-#btnGuia:hover{background:#fdba74}
+#btnGuia{flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid #fdba74;background:#fed7aa;color:var(--texto);font-weight:700;font-size:1.18rem;line-height:1;display:grid;place-items:center;box-shadow:var(--sombra)}
+#btnGuia:hover,#btnGuia[aria-expanded=true]{background:#fdba74}
 #guia{align-self:flex-start;width:100%;max-width:420px;background:#ffedd5;color:var(--texto);border-radius:20px;padding:14px 16px;box-shadow:0 6px 20px #22312524;border:1.5px solid #fdba74}
 .guia-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .guia-top b{font-size:1rem;font-weight:700}
@@ -165,7 +167,7 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 <div id="vistas">
 <div id="barra">
   <h1 class="oculto">KiMa — Rescate Animal Formosa</h1>
-  <div class="busca"><span class="logo" data-ico="huella" aria-hidden="true"></span><input type="search" id="buscar" placeholder="Buscar en KiMa" aria-label="Buscar por barrio o descripción"><button id="btnFeedback" type="button" data-ico="mensaje" title="Enviar sugerencia o reportar error" aria-label="Enviar sugerencia o reportar error"></button><!-- MODO OSCURO (desactivado temporalmente): <button id="tema" type="button" aria-label="Cambiar modo claro u oscuro"></button> --></div>
+  <div class="top-row"><button type="button" id="btnGuia" title="Cómo usar KiMa" aria-label="Cómo usar KiMa" aria-expanded="false">?</button><div class="busca"><span class="logo" data-ico="huella" aria-hidden="true"></span><input type="search" id="buscar" placeholder="Buscar en KiMa" aria-label="Buscar por barrio o descripción"><button id="btnFeedback" type="button" data-ico="mensaje" title="Enviar sugerencia o reportar error" aria-label="Enviar sugerencia o reportar error"></button><!-- MODO OSCURO (desactivado temporalmente): <button id="tema" type="button" aria-label="Cambiar modo claro u oscuro"></button> --></div></div>
   <div class="chips" id="cEstado" aria-label="Filtrar por estado"></div>
   <div class="chips" id="cEspecie" aria-label="Filtrar por especie"><label class="chip fecha" data-ico="calendario">Desde <input type="date" id="fDesde"></label></div>
   <div id="aviso" hidden></div>
@@ -176,7 +178,6 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
       <button type="button" id="cerrarAct">Ahora no</button>
     </div>
   </div>
-  <button type="button" id="btnGuia" title="Cómo usar KiMa" aria-label="Cómo usar KiMa" hidden>?</button>
   <aside id="guia" aria-label="Cómo usar KiMa" hidden>
     <div class="guia-top"><b>¿Cómo usar KiMa?</b><button type="button" class="guia-x" id="guiaCerrar" data-ico="cerrar" aria-label="Cerrar guía"></button></div>
     <div class="guia-pasos">
@@ -282,14 +283,14 @@ function pintarGuia(){
   document.querySelector("#guiaAnt").hidden=pasoGuia===0;
   document.querySelector("#guiaSig").textContent=pasoGuia===pasosGuia.length-1?"¡Entendido!":"Siguiente";
 }
-function abrirGuia(){pasoGuia=0;pintarGuia();document.querySelector("#guia").hidden=false;document.querySelector("#btnGuia").hidden=true}
-function cerrarGuia(){document.querySelector("#guia").hidden=true;document.querySelector("#btnGuia").hidden=false;try{localStorage.setItem(GUIA_KEY,"1")}catch{}}
-document.querySelector("#btnGuia").onclick=abrirGuia;
+function abrirGuia(){pasoGuia=0;pintarGuia();document.querySelector("#guia").hidden=false;document.querySelector("#btnGuia").setAttribute("aria-expanded","true")}
+function cerrarGuia(){document.querySelector("#guia").hidden=true;document.querySelector("#btnGuia").setAttribute("aria-expanded","false");try{localStorage.setItem(GUIA_KEY,"1")}catch{}}
+document.querySelector("#btnGuia").onclick=()=>{if(document.querySelector("#guia").hidden)abrirGuia();else cerrarGuia()};
 document.querySelector("#guiaCerrar").onclick=document.querySelector("#guiaOmitir").onclick=document.querySelector("#guiaOk").onclick=cerrarGuia;
 document.querySelector("#guiaAnt").onclick=()=>{if(pasoGuia>0){pasoGuia--;pintarGuia()}};
 document.querySelector("#guiaSig").onclick=()=>{if(pasoGuia<pasosGuia.length-1){pasoGuia++;pintarGuia()}else cerrarGuia()};
 let guiaVista=false;try{guiaVista=localStorage.getItem(GUIA_KEY)==="1"}catch{}
-if(guiaVista)document.querySelector("#btnGuia").hidden=false;else abrirGuia();
+if(!guiaVista)abrirGuia();
 
 // color, ícono y color del texto de cada estado
 const PERDIDO="Perdido: lo buscan",REUNIDO="Reencontrado con su dueño";
