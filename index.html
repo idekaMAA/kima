@@ -91,10 +91,18 @@ nav #publicar{background:var(--acento);color:var(--sobre);font-weight:600;box-sh
 details{font-size:.85rem;margin:6px 0;color:var(--texto2)}
 details ul{padding-left:18px;margin:4px 0}
 dialog{border:0;border-radius:28px;padding:22px;width:min(560px,94vw);max-height:92vh;color:var(--texto);background:var(--panel);box-shadow:0 8px 24px #0005}
-dialog h2{font-weight:400;font-size:1.4rem;margin:0 0 12px}
+dialog h2{font-weight:400;font-size:1.35rem;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 dialog::backdrop{background:#0009}
-.galeria{display:flex;gap:8px;overflow-x:auto}
-.galeria img{height:180px;border-radius:12px}
+.dlg-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.cerrar{flex:none;border:0;width:36px;height:36px;padding:0;border-radius:50%;background:var(--suave);color:var(--texto);display:grid;place-items:center}
+.cerrar .ico{width:18px;height:18px}
+.galeria{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.galeria img{flex:none;width:82%;height:min(320px,46vh);object-fit:cover;border-radius:16px;scroll-snap-align:center;cursor:zoom-in;background:var(--fondo)}
+.galeria:has(img:only-child) img{width:100%;height:min(360px,50vh)}
+#visor{padding:0;width:auto;max-width:96vw;max-height:94vh;background:transparent;box-shadow:none;overflow:visible}
+#visor::backdrop{background:#000d}
+#visor img{display:block;max-width:94vw;max-height:88vh;border-radius:14px;object-fit:contain;box-shadow:0 8px 32px #0009}
+#visor .cerrar{position:fixed;top:14px;right:14px;width:42px;height:42px;background:#202124cc;color:#fff}
 label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 .ayuda{display:block;margin-top:4px;color:var(--texto2);font-size:.8rem}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
@@ -132,14 +140,14 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 </nav>
 
 <dialog id="mios">
-  <h2>Mis reportes</h2>
+  <div class="dlg-top"><h2>Mis reportes</h2><button type="button" class="cerrar" data-ico="cerrar" onclick="mios.close()" aria-label="Cerrar"></button></div>
   <div id="misLista"></div>
-  <div class="acciones"><button type="button" id="btnInstalar" class="principal" hidden>Instalar app</button><button type="button" id="fbMios" data-ico="mensaje">Sugerencias</button><button onclick="mios.close()">Cerrar</button></div>
+  <div class="acciones"><button type="button" id="btnInstalar" class="principal" hidden>Instalar app</button><button type="button" id="fbMios" data-ico="mensaje">Sugerencias</button></div>
 </dialog>
 
 <dialog id="dlgFeedback">
 <form id="formFeedback">
-  <h2>Sugerencias y errores</h2>
+  <div class="dlg-top"><h2>Sugerencias y errores</h2><button type="button" class="cerrar" data-ico="cerrar" onclick="dlgFeedback.close()" aria-label="Cerrar"></button></div>
   <label>Tipo<select name="tipo"><option>Sugerencia</option><option>Error</option><option>Consulta</option></select></label>
   <label>Tu mensaje<textarea name="mensaje" rows="4" minlength="5" maxlength="800" required placeholder="Contanos qué mejorarías o qué error encontraste…"></textarea></label>
   <label>Contacto (opcional)<input name="contacto" maxlength="120" placeholder="Correo o celular">
@@ -150,16 +158,20 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 </dialog>
 
 <dialog id="elegir">
-  <h2>¿Qué querés publicar?</h2>
+  <div class="dlg-top"><h2>¿Qué querés publicar?</h2><button type="button" class="cerrar" data-ico="cerrar" onclick="elegir.close()" aria-label="Cerrar"></button></div>
   <div class="acciones" style="justify-content:center"><button class="principal" id="perdi">Perdí mi mascota</button><button class="principal" id="nuevo">Encontré un animal</button></div>
-  <div class="acciones"><button onclick="elegir.close()">Cerrar</button></div>
 </dialog>
 
 <dialog id="ficha"></dialog>
 
+<dialog id="visor">
+  <button type="button" class="cerrar" data-ico="cerrar" onclick="visor.close()" aria-label="Cerrar foto"></button>
+  <img id="visorImg" alt="Foto ampliada">
+</dialog>
+
 <dialog id="alta">
 <form id="form">
-  <h2 id="titulo"></h2>
+  <div class="dlg-top"><h2 id="titulo"></h2><button type="button" class="cerrar" data-ico="cerrar" onclick="alta.close()" aria-label="Cerrar"></button></div>
   <div class="dos">
     <label>Especie<select name="especie"><option>Perro</option><option>Gato</option><option>Otro</option></select></label>
     <label>Sexo<select name="sexo"><option>No sé</option><option>Macho</option><option>Hembra</option></select></label>
@@ -190,7 +202,7 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 <script>
 const CENTRO=[-26.1775,-58.1781],CENTRO_ML=[-58.1781,-26.1775];
 // Íconos SVG minimalistas (archivos individuales en la carpeta iconos/).
-const ICONS=new Set(["huella","huella-aviso","lupa","alerta","casa","refugio","check","perro","gato","calendario","mapa","feed","lista","mas","pin","sol","luna","editar","aviso","reloj","ojo","recargar","mensaje"]);
+const ICONS=new Set(["huella","huella-aviso","lupa","alerta","casa","refugio","check","perro","gato","calendario","mapa","feed","lista","mas","pin","sol","luna","editar","aviso","reloj","ojo","recargar","mensaje","cerrar"]);
 const ico=k=>ICONS.has(k)?`<span class="ico" style="--i:url('iconos/${k}.svg')" aria-hidden="true"></span>`:"";
 document.querySelectorAll("[data-ico]").forEach(el=>el.insertAdjacentHTML("afterbegin",ico(el.dataset.ico)));
 
@@ -431,13 +443,13 @@ async function ver(a){
     <select id="editEstado" aria-label="Nuevo estado">${opcionesEstado(a.estado).map(e=>`<option${e===a.estado?" selected":""}>${e}</option>`).join("")}</select>
     <button type="button" class="principal" id="btnEditEstado">Guardar estado</button>
     <p class="ok" id="okEditEstado" hidden>${ico("check")} Estado actualizado.</p></div>`:"";
-  $("#ficha").innerHTML=`<h2>${esc(a.especie)} ${etiqueta(a)}</h2>
+  $("#ficha").innerHTML=`<div class="dlg-top"><h2>${esc(a.especie)} ${etiqueta(a)}</h2><button type="button" class="cerrar" onclick="ficha.close()" aria-label="Cerrar">${ico("cerrar")}</button></div>
   <div class="galeria">${imgs(a.fotos_animal)}</div>
   ${confirmado(a)}<p>${esc(a.descripcion)}</p>
   <p><b>Sexo:</b> ${esc(a.sexo)} · <b>Tamaño:</b> ${esc(a.tamano)}<br><b>${busca?"Se perdió en":"Encontrado en"}:</b> ${esc(a.domicilio)}<br><b>Fecha:</b> ${fechaLinda(esc(a.fecha))}<br><b>${busca?"Lo busca":"Contacto"}:</b> ${esc(a.nombre)}</p>
   ${lugar?`<h3>Lugar</h3><div class="galeria">${lugar}</div>`:""}
   ${editor}
-  <div class="acciones"><button onclick="ficha.close()">Cerrar</button><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.lat+","+a.lng)}">${ico("pin")} Cómo llegar</a><a class="btn" href="tel:+${tel}">Llamar</a><a class="btn principal" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${msg}">WhatsApp</a></div>`;
+  <div class="acciones"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.lat+","+a.lng)}">${ico("pin")} Cómo llegar</a><a class="btn" href="tel:+${tel}">Llamar</a><a class="btn principal" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${msg}">WhatsApp</a></div>`;
   if(clave){
     $("#btnEditEstado").onclick=async()=>{
       const btn=$("#btnEditEstado"),nuevo=$("#editEstado").value;
@@ -585,6 +597,15 @@ let promptInstalar=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptInstalar=e;$("#btnInstalar").hidden=false});
 addEventListener("appinstalled",()=>{promptInstalar=null;$("#btnInstalar").hidden=true});
 $("#btnInstalar").onclick=async()=>{if(!promptInstalar)return;promptInstalar.prompt();await promptInstalar.userChoice;promptInstalar=null;$("#btnInstalar").hidden=true};
+// Cerrar cualquier panel tocando por fuera y abrir fotos en pantalla completa.
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{
+  if(e.target!==d)return;
+  const r=d.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
+}));
+$("#ficha").addEventListener("click",e=>{
+  if(e.target.matches(".galeria img")){$("#visorImg").src=e.target.src;$("#visor").showModal()}
+});
 cargar().then(avisos).then(()=>{if(r)verMios()});
 </script>
 </body>
