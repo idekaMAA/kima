@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.3.0/dist/maplibre-gl.css" crossorigin="anonymous">
 <style>
 /* Claro: limpio y suave, como Google Maps. Oscuro: gris carbón con acento celeste. */
-:root{--acento:#1a73e8;--sobre:#fff;--fondo:#f8f9fa;--panel:#fff;--texto:#202124;--texto2:#5f6368;--borde:#dadce0;--suave:#e8f0fe;--nota:#fef7e0;--sombra:0 1px 2px #3c404333,0 2px 6px 2px #3c404320;--error:#d93025;color-scheme:light}
-:root.oscuro{--acento:#8ab4f8;--sobre:#202124;--fondo:#202124;--panel:#303134;--texto:#e8eaed;--texto2:#9aa0a6;--borde:#5f6368;--suave:#394457;--nota:#3c3a2c;--sombra:0 1px 3px #0009,0 4px 8px 3px #0005;--error:#f28b82;color-scheme:dark}
+:root{--acento:#1a73e8;--sobre:#fff;--fondo:#f8f9fa;--panel:#fff;--texto:#202124;--texto2:#5f6368;--borde:#dadce0;--suave:#e8f0fe;--nota:#fef7e0;--sombra:0 1px 2px #3c404333,0 2px 6px 2px #3c404320;--error:#d93025;--degrade:linear-gradient(to bottom,#ffffffeb 0%,#f8f9fab8 55%,transparent 100%);color-scheme:light}
+:root.oscuro{--acento:#8ab4f8;--sobre:#202124;--fondo:#202124;--panel:#303134;--texto:#e8eaed;--texto2:#9aa0a6;--borde:#5f6368;--suave:#394457;--nota:#3c3a2c;--sombra:0 1px 3px #0009,0 4px 8px 3px #0005;--error:#f28b82;--degrade:linear-gradient(to bottom,#0d0f12eb 0%,#202124b8 55%,transparent 100%);color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;font:16px/1.45 Roboto,"Google Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--fondo);color:var(--texto);-webkit-font-smoothing:antialiased}
@@ -21,7 +21,7 @@ button:hover,.btn:hover{background:var(--suave)}
 input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--borde);border-radius:8px;background:var(--panel);color:inherit;width:100%}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--acento);outline-offset:-1px;border-color:transparent}
 body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
-#barra{position:absolute;top:0;left:0;right:0;z-index:1000;padding:12px 12px 0;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+#barra{position:absolute;top:0;left:0;right:0;z-index:1000;padding:12px 12px 26px;display:flex;flex-direction:column;gap:10px;background:var(--degrade);pointer-events:none}
 #barra>*{pointer-events:auto}
 .ico{width:1.3em;height:1.3em;flex:none;display:inline-block;vertical-align:-.22em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .busca{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:99px;padding:3px 6px 3px 16px;box-shadow:var(--sombra)}
