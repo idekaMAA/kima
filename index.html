@@ -29,8 +29,8 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .busca .logo{display:grid;place-items:center;color:var(--acento)}
 .busca .logo .ico{width:24px;height:24px}
 #buscar{border:0;background:none;padding:10px 4px;outline:0}
-#tema{flex:none;border:0;width:40px;height:40px;padding:0;border-radius:50%;background:var(--suave);color:var(--texto);display:grid;place-items:center}
-#tema .ico{width:22px;height:22px}
+#tema,#btnFeedback{flex:none;border:0;width:40px;height:40px;padding:0;border-radius:50%;background:var(--suave);color:var(--texto);display:grid;place-items:center}
+#tema .ico,#btnFeedback .ico{width:22px;height:22px}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:-4px -12px;padding:4px 12px 6px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;gap:6px;align-items:center;border:0;border-radius:99px;padding:7px 14px;font-size:.85rem;font-weight:500;color:var(--texto);background:var(--panel);box-shadow:var(--sombra);width:auto;margin:0}
@@ -95,14 +95,14 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 .check{display:flex;gap:8px;font-weight:400}
 .check input{width:auto}
 .acciones{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-#error{color:var(--error);font-weight:500}
+#error,#fbError{color:var(--error);font-weight:500}
 </style>
 </head>
 <body>
 <div id="vistas">
 <div id="barra">
   <h1 class="oculto">Rescate Animal Formosa</h1>
-  <div class="busca"><span class="logo" data-ico="huella" aria-hidden="true"></span><input type="search" id="buscar" placeholder="Buscar en Rescate Animal Formosa" aria-label="Buscar por barrio o descripción"><button id="tema" type="button" aria-label="Cambiar modo claro u oscuro"></button></div>
+  <div class="busca"><span class="logo" data-ico="huella" aria-hidden="true"></span><input type="search" id="buscar" placeholder="Buscar en Rescate Animal Formosa" aria-label="Buscar por barrio o descripción"><button id="btnFeedback" type="button" data-ico="mensaje" title="Enviar sugerencia o reportar error" aria-label="Enviar sugerencia o reportar error"></button><button id="tema" type="button" aria-label="Cambiar modo claro u oscuro"></button></div>
   <div class="chips" id="cEstado" aria-label="Filtrar por estado"></div>
   <div class="chips" id="cEspecie" aria-label="Filtrar por especie"><label class="chip fecha" data-ico="calendario">Desde <input type="date" id="fDesde"></label></div>
   <div id="aviso" hidden></div>
@@ -127,7 +127,19 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 <dialog id="mios">
   <h2>Mis reportes</h2>
   <div id="misLista"></div>
-  <div class="acciones"><button onclick="mios.close()">Cerrar</button></div>
+  <div class="acciones"><button type="button" id="fbMios" data-ico="mensaje">Sugerencias</button><button onclick="mios.close()">Cerrar</button></div>
+</dialog>
+
+<dialog id="dlgFeedback">
+<form id="formFeedback">
+  <h2>Sugerencias y errores</h2>
+  <label>Tipo<select name="tipo"><option>Sugerencia</option><option>Error</option><option>Consulta</option></select></label>
+  <label>Tu mensaje<textarea name="mensaje" rows="4" minlength="5" maxlength="800" required placeholder="Contanos qué mejorarías o qué error encontraste…"></textarea></label>
+  <label>Contacto (opcional)<input name="contacto" maxlength="120" placeholder="Correo o celular">
+    <span class="ayuda">Solo lo ve quien administra la página, por si hace falta responderte.</span></label>
+  <p id="fbError" role="alert"></p>
+  <div class="acciones"><button type="button" id="fbCancelar">Cancelar</button><button class="principal" id="fbEnviar">Enviar</button></div>
+</form>
 </dialog>
 
 <dialog id="elegir">
@@ -171,7 +183,7 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 <script>
 const CENTRO=[-26.1775,-58.1781],CENTRO_ML=[-58.1781,-26.1775];
 // Íconos SVG minimalistas (archivos individuales en la carpeta iconos/).
-const ICONS=new Set(["huella","huella-aviso","lupa","alerta","casa","refugio","check","perro","gato","calendario","mapa","feed","lista","mas","pin","sol","luna","editar","aviso","reloj","ojo","recargar"]);
+const ICONS=new Set(["huella","huella-aviso","lupa","alerta","casa","refugio","check","perro","gato","calendario","mapa","feed","lista","mas","pin","sol","luna","editar","aviso","reloj","ojo","recargar","mensaje"]);
 const ico=k=>ICONS.has(k)?`<span class="ico" style="--i:url('iconos/${k}.svg')" aria-hidden="true"></span>`:"";
 document.querySelectorAll("[data-ico]").forEach(el=>el.insertAdjacentHTML("afterbegin",ico(el.dataset.ico)));
 
@@ -541,6 +553,25 @@ $("#cerrarAct").onclick=()=>{$("#actualizacion").hidden=true};
 revisarActualizacion();
 timerAct=setInterval(revisarActualizacion,120000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")revisarActualizacion()});
+// Sugerencias y reportes de errores (privados: solo el admin los ve en Supabase > feedback).
+function abrirFeedback(){if($("#mios").open)$("#mios").close();$("#formFeedback").reset();$("#fbError").textContent="";$("#dlgFeedback").showModal()}
+$("#btnFeedback").onclick=$("#fbMios").onclick=abrirFeedback;
+$("#fbCancelar").onclick=()=>$("#dlgFeedback").close();
+$("#formFeedback").onsubmit=async e=>{
+  e.preventDefault();$("#fbError").textContent="";
+  const f=Object.fromEntries(new FormData($("#formFeedback")));
+  f.mensaje=f.mensaje.trim();f.contacto=f.contacto.trim();if(!f.contacto)delete f.contacto;
+  if(f.mensaje.length<5){$("#fbError").textContent="Escribí al menos 5 caracteres.";return}
+  f.contexto=`${document.documentElement.classList.contains("oscuro")?"oscuro":"claro"} · ${innerWidth}x${innerHeight} · ${$("#lista").hidden?"mapa":"feed"}`;
+  $("#fbEnviar").disabled=true;$("#fbEnviar").textContent="Enviando…";
+  try{
+    if(db){const{error}=await db.from("feedback").insert(f);if(error)throw error}
+    else{const l=JSON.parse(localStorage.getItem("feedbackDemo")||"[]");l.unshift({...f,creado:new Date().toISOString()});localStorage.setItem("feedbackDemo",JSON.stringify(l))}
+    $("#dlgFeedback").close();
+    aviso("¡Gracias por tu comentario! Lo vamos a revisar.","check");
+  }catch(x){console.error(x);$("#fbError").textContent="No se pudo enviar. Probá de nuevo en un rato."}
+  finally{$("#fbEnviar").disabled=false;$("#fbEnviar").textContent="Enviar"}
+};
 cargar().then(avisos).then(()=>{if(r)verMios()});
 </script>
 </body>
