@@ -186,3 +186,17 @@ revoke execute on function public.encolar_aviso() from public, anon, authenticat
 --     '¿El ' || lower(especie) || ' de ' || domicilio || ' sigue pendiente? Confirmá o actualizá el estado: https://idekamaa.github.io/rescate-animal-formosa/?r=' || clave
 --   from public.animales where estado = 'Pendiente de rescate' and actualizado < now() - interval '24 hours';
 -- $$);
+
+-- ===== Feedback / sugerencias (privado: el público solo puede enviar, nunca leer) =====
+create table public.feedback (
+  id bigint generated always as identity primary key,
+  creado timestamptz not null default now(),
+  tipo text not null check (tipo in ('Sugerencia','Error','Consulta')),
+  mensaje text not null check (char_length(mensaje) between 5 and 800),
+  contacto text check (contacto is null or char_length(contacto) <= 120),
+  contexto text check (contexto is null or char_length(contexto) <= 200)
+);
+alter table public.feedback enable row level security;
+revoke all on public.feedback from anon, authenticated;
+grant insert (tipo, mensaje, contacto, contexto) on public.feedback to anon;
+create policy "enviar feedback" on public.feedback for insert to anon with check (true);
