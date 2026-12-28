@@ -289,7 +289,8 @@ async function cargar(){
   const{data,error}=await db.from("animales").select("id,creado,actualizado,publicado,especie,sexo,tamano,estado,descripcion,domicilio,fecha,lat,lng,nombre,telefono,fotos_animal,fotos_lugar").order("creado",{ascending:false});
   if(error)aviso("No se pudieron cargar los registros. Probá de nuevo en un rato.","aviso");
   animales=data||[];
-  animales.forEach(a=>{a._q=sinTildes(a.domicilio+" "+a.descripcion)});
+  const extras=a=>a.especie==="Perro"?"perra perros perras perrito perrita":a.especie==="Gato"?"gata gatos gatas gatito gatita":"";
+  animales.forEach(a=>{a._q=sinTildes([a.especie,extras(a),a.sexo,a.tamano,a.estado,a.domicilio,a.descripcion,a.nombre].join(" "))});
   pintar();
 }
 
@@ -299,8 +300,8 @@ const wa=a=>{
   return `https://wa.me/549${String(a.telefono).replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`;
 };
 function pintar(){
-  const{estado:st,especie:es}=filtro,q=sinTildes($("#buscar").value.trim()),desde=$("#fDesde").value;
-  const l=animales.filter(a=>(!es||a.especie===es)&&(!st||a.estado===st)&&(!desde||a.fecha>=desde)&&(!q||a._q.includes(q)));
+  const{estado:st,especie:es}=filtro,q=sinTildes($("#buscar").value.trim()),qs=q?q.split(/\s+/):[],desde=$("#fDesde").value;
+  const l=animales.filter(a=>(!es||a.especie===es)&&(!st||a.estado===st)&&(!desde||a.fecha>=desde)&&qs.every(w=>a._q.includes(w)));
   marcas.forEach(m=>m.remove());marcas=[];
   const lista=$("#lista");lista.innerHTML="";
   if(!l.length){lista.textContent="Todavía no hay animales para mostrar.";return}
