@@ -168,7 +168,7 @@ begin
   else
     return new;
   end if;
-  texto := texto || ' Para verlo o actualizarlo (sin cuenta): https://idekamaa.github.io/rescate-animal-formosa/?r=' || new.clave;
+  texto := texto || ' Para verlo o actualizarlo (sin cuenta): https://idekamaa.github.io/kima/?r=' || new.clave;
   insert into public.notificaciones (animal_id, canal, destino, asunto, mensaje)
   values (new.id, case when new.email is null then 'whatsapp' else 'email' end,
           coalesce(new.email, '549' || new.telefono), asunto, texto);
@@ -183,7 +183,7 @@ revoke execute on function public.encolar_aviso() from public, anon, authenticat
 --   insert into public.notificaciones (animal_id, canal, destino, asunto, mensaje)
 --   select id, case when email is null then 'whatsapp' else 'email' end, coalesce(email, '549' || telefono),
 --     '¿Sigue pendiente de rescate?',
---     '¿El ' || lower(especie) || ' de ' || domicilio || ' sigue pendiente? Confirmá o actualizá el estado: https://idekamaa.github.io/rescate-animal-formosa/?r=' || clave
+--     '¿El ' || lower(especie) || ' de ' || domicilio || ' sigue pendiente? Confirmá o actualizá el estado: https://idekamaa.github.io/kima/?r=' || clave
 --   from public.animales where estado = 'Pendiente de rescate' and actualizado < now() - interval '24 hours';
 -- $$);
 
