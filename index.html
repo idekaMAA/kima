@@ -217,7 +217,7 @@ let animales=[],punto=null,pin=null,mini=null,marcas=[];
 let guardado=null;try{guardado=localStorage.getItem("tema")}catch{}
 const esOscuroInicial=guardado?guardado==="oscuro":matchMedia("(prefers-color-scheme: dark)").matches;
 document.documentElement.classList.toggle("oscuro",esOscuroInicial);
-const estiloMapa=()=>"https://tiles.openfreemap.org/styles/"+(document.documentElement.classList.contains("oscuro")?"dark":"liberty");
+const estiloMapa=()=>"https://tiles.openfreemap.org/styles/"+(document.documentElement.classList.contains("oscuro")?"dark":"bright");
 let estiloActual=estiloMapa();
 const mapa=new maplibregl.Map({container:"mapa",style:estiloActual,center:CENTRO_ML,zoom:13,attributionControl:{compact:true}});
 mapa.addControl(new maplibregl.NavigationControl({showCompass:false}),"bottom-right");
