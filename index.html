@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; img-src 'self' data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; connect-src 'self' data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; font-src https://*.openfreemap.org; base-uri 'none'; form-action 'none'">
 <title>KiMa</title>
-<link rel="icon" type="image/svg+xml" href="iconos/logo.svg?v=3">
-<link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="apple-touch-icon" href="iconos/app-192.png?v=3">
+<link rel="icon" type="image/svg+xml" href="iconos/logo.svg?v=4">
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="apple-touch-icon" href="iconos/app-192.png?v=4">
 <meta name="theme-color" content="#ffffff">
 <!-- MODO OSCURO (desactivado temporalmente): <meta name="theme-color" content="#202124" media="(prefers-color-scheme: dark)"> -->
 <meta name="mobile-web-app-capable" content="yes">
@@ -227,9 +227,9 @@ const ESTADOS={
   [PERDIDO]:{color:"#7c3aed",icono:"lupa",texto:"#fff"},
   "Pendiente de rescate":{color:"#d92d20",icono:"alerta",texto:"#fff"},
   "Encontrado: busca dueño":{color:"#f7dc94",icono:"huella",texto:"#223125"},
-  "En tránsito":{color:"#74c69d",icono:"casa",texto:"#17231d"},
+  "En tránsito":{color:"#38bdf8",icono:"casa",texto:"#0c2438"},
   "En refugio":{color:"#1d4ed8",icono:"refugio",texto:"#fff"},
-  [REUNIDO]:{color:"#64748b",icono:"check",texto:"#fff"}
+  [REUNIDO]:{color:"#74c69d",icono:"check",texto:"#17231d"}
 };
 const estilo=e=>ESTADOS[e]||ESTADOS[REUNIDO];
 const pinHtml=e=>`<div class="pin" style="background:${estilo(e).color};color:${estilo(e).texto}"><b>${ico(estilo(e).icono)}</b></div>`;
