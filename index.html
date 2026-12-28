@@ -232,11 +232,11 @@ document.querySelectorAll("[data-ico]").forEach(el=>el.insertAdjacentHTML("after
 // color, ícono y color del texto de cada estado
 const PERDIDO="Perdido: lo buscan",REUNIDO="Reencontrado con su dueño";
 const ESTADOS={
-  [PERDIDO]:{color:"#7c3aed",icono:"lupa",texto:"#fff"},
+  [PERDIDO]:{color:"#d8b4fe",icono:"lupa",texto:"#223125"},
   "Pendiente de rescate":{color:"#d92d20",icono:"alerta",texto:"#fff"},
   "Encontrado: busca dueño":{color:"#f7dc94",icono:"huella",texto:"#223125"},
-  "En tránsito":{color:"#38bdf8",icono:"casa",texto:"#0c2438"},
-  "En refugio":{color:"#1d4ed8",icono:"refugio",texto:"#fff"},
+  "En tránsito":{color:"#fdba74",icono:"casa",texto:"#223125"},
+  "En refugio":{color:"#93c5fd",icono:"refugio",texto:"#223125"},
   [REUNIDO]:{color:"#74c69d",icono:"check",texto:"#17231d"}
 };
 const estilo=e=>ESTADOS[e]||ESTADOS[REUNIDO];
