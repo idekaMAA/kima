@@ -90,7 +90,11 @@ nav #publicar{background:var(--acento);color:var(--sobre);font-weight:600;box-sh
 .editar .ok{margin:8px 0 0;font-size:.85rem;font-weight:500;color:var(--acento)}
 details{font-size:.85rem;margin:6px 0;color:var(--texto2)}
 details ul{padding-left:18px;margin:4px 0}
-dialog{border:0;border-radius:28px;padding:22px;width:min(560px,94vw);max-height:92vh;color:var(--texto);background:var(--panel);box-shadow:0 8px 24px #0005}
+dialog{border:0;border-radius:28px;padding:22px;width:min(560px,94vw);max-height:92vh;color:var(--texto);background:var(--panel);box-shadow:0 8px 24px #0005;scrollbar-width:thin;scrollbar-color:var(--borde) transparent}
+dialog::-webkit-scrollbar{width:6px}
+dialog::-webkit-scrollbar-track{background:transparent;margin:18px 0}
+dialog::-webkit-scrollbar-thumb{background:var(--borde);border-radius:99px}
+dialog::-webkit-scrollbar-button{display:none}
 dialog h2{font-weight:400;font-size:1.35rem;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 dialog::backdrop{background:#0009}
 .dlg-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -99,10 +103,10 @@ dialog::backdrop{background:#0009}
 .galeria{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
 .galeria img{flex:none;width:82%;height:min(320px,46vh);object-fit:cover;border-radius:16px;scroll-snap-align:center;cursor:zoom-in;background:var(--fondo)}
 .galeria:has(img:only-child) img{width:100%;height:min(360px,50vh)}
-#visor{padding:0;width:auto;max-width:96vw;max-height:94vh;background:transparent;box-shadow:none;overflow:visible}
+#visor{padding:12px;width:fit-content;max-width:94vw;max-height:94vh;background:var(--panel);border-radius:22px;box-shadow:0 12px 40px #000a;outline:0;overflow:visible}
 #visor::backdrop{background:#000d}
-#visor img{display:block;max-width:94vw;max-height:88vh;border-radius:14px;object-fit:contain;box-shadow:0 8px 32px #0009}
-#visor .cerrar{position:fixed;top:14px;right:14px;width:42px;height:42px;background:#202124cc;color:#fff}
+#visor img{display:block;max-width:min(88vw,920px);max-height:84vh;border-radius:14px;object-fit:contain}
+#visor .cerrar{position:absolute;top:-14px;right:-14px;width:38px;height:38px;background:var(--panel);color:var(--texto);box-shadow:var(--sombra)}
 label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 .ayuda{display:block;margin-top:4px;color:var(--texto2);font-size:.8rem}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
@@ -110,6 +114,8 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 .check{display:flex;gap:8px;font-weight:400}
 .check input{width:auto}
 .acciones{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.acciones.ficha-acc{flex-wrap:nowrap;justify-content:stretch}
+.acciones.ficha-acc .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 8px;font-size:.86rem;white-space:nowrap}
 #error,#fbError{color:var(--error);font-weight:500}
 </style>
 </head>
@@ -449,7 +455,7 @@ async function ver(a){
   <p><b>Sexo:</b> ${esc(a.sexo)} · <b>Tamaño:</b> ${esc(a.tamano)}<br><b>${busca?"Se perdió en":"Encontrado en"}:</b> ${esc(a.domicilio)}<br><b>Fecha:</b> ${fechaLinda(esc(a.fecha))}<br><b>${busca?"Lo busca":"Contacto"}:</b> ${esc(a.nombre)}</p>
   ${lugar?`<h3>Lugar</h3><div class="galeria">${lugar}</div>`:""}
   ${editor}
-  <div class="acciones"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.lat+","+a.lng)}">${ico("pin")} Cómo llegar</a><a class="btn" href="tel:+${tel}">Llamar</a><a class="btn principal" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${msg}">WhatsApp</a></div>`;
+  <div class="acciones ficha-acc"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.lat+","+a.lng)}">${ico("pin")} Cómo llegar</a><a class="btn" href="tel:+${tel}">Llamar</a><a class="btn principal" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${msg}">WhatsApp</a></div>`;
   if(clave){
     $("#btnEditEstado").onclick=async()=>{
       const btn=$("#btnEditEstado"),nuevo=$("#editEstado").value;
