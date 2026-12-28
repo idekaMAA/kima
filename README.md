@@ -1,5 +1,5 @@
-# Rescate Animal Formosa
-Mapa público de animales perdidos y encontrados durante la inundación.
+# KiMa — Rescate Animal Formosa
+Mapa público y colaborativo de animales perdidos y encontrados en Formosa (nombrado en honor a Kira y Mamo).
 
 ## Moderar
 En Supabase > Table Editor > `animales`, `aprobado = true` para publicar un registro.
