@@ -5,7 +5,7 @@
 // Secretos (Edge Functions > Secrets):
 //   AVISOS_SECRETO       texto largo cualquiera, el mismo que en el webhook
 //   RESEND_API_KEY       para correos (resend.com, plan gratis)
-//   AVISOS_REMITENTE     p. ej. "Rescate Animal Formosa <avisos@tudominio.com>"
+//   AVISOS_REMITENTE     p. ej. "KiMa <avisos@tudominio.com>"
 //   WHATSAPP_TOKEN       opcional, WhatsApp Cloud API (Meta)
 //   WHATSAPP_PHONE_ID    opcional, id del número que envía
 //   WHATSAPP_PLANTILLA   opcional, plantilla aprobada con un parámetro {{1}}
