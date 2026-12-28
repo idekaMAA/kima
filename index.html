@@ -119,6 +119,12 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 .acciones{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 .acciones.ficha-acc{flex-wrap:nowrap;justify-content:stretch}
 .acciones.ficha-acc .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 8px;font-size:.86rem;white-space:nowrap}
+.btn-llamar{background:var(--acento);color:var(--sobre);border-color:var(--acento);font-weight:600}
+.btn-llamar:hover{background:#2f4333;border-color:#2f4333;color:var(--sobre);box-shadow:var(--sombra)}
+.btn-wa{background:var(--acento2);color:var(--sobre);border-color:var(--acento2);font-weight:600}
+.btn-wa:hover{background:var(--acento);border-color:var(--acento);color:var(--sobre);box-shadow:var(--sombra)}
+.btn-ruta{background:var(--fondo);color:var(--acento);border-color:#cfd8ce;font-weight:500}
+.btn-ruta:hover{background:var(--suave);border-color:var(--acento2)}
 #error,#fbError{color:var(--error);font-weight:500}
 </style>
 </head>
@@ -220,8 +226,8 @@ const PERDIDO="Perdido: lo buscan",REUNIDO="Reencontrado con su dueño";
 const ESTADOS={
   [PERDIDO]:{color:"#7c3aed",icono:"lupa",texto:"#fff"},
   "Pendiente de rescate":{color:"#d92d20",icono:"alerta",texto:"#fff"},
-  "Encontrado: busca dueño":{color:"#74c69d",icono:"huella",texto:"#17231d"},
-  "En tránsito":{color:"#facc15",icono:"casa",texto:"#17231d"},
+  "Encontrado: busca dueño":{color:"#f7dc94",icono:"huella",texto:"#223125"},
+  "En tránsito":{color:"#74c69d",icono:"casa",texto:"#17231d"},
   "En refugio":{color:"#1d4ed8",icono:"refugio",texto:"#fff"},
   [REUNIDO]:{color:"#64748b",icono:"check",texto:"#fff"}
 };
@@ -301,7 +307,7 @@ function pintar(){
     t.innerHTML=(f?`<img src="${esc(f)}" alt="Foto: ${esc(a.especie)}" loading="lazy">`:`<span class="sinfoto">${ico("huella")}</span>`)+
       `<div class="info">${etiqueta(a)}<h2>${esc(a.especie)} · ${esc(a.domicilio)}</h2>${confirmado(a)}<p>${esc(a.descripcion)}</p>
       <div class="tags"><span>${esc(a.tamano)}</span><span>Sexo: ${esc(a.sexo)}</span><span>${ico("calendario")}${fechaLinda(esc(a.fecha))}</span></div>
-      <div class="botones"><button class="detalle">${miClaveDe(a)?ico("editar")+"Editar / Ficha":"Ver ficha"}</button><button class="enmapa">${ico("pin")}Mapa</button><a class="btn principal" target="_blank" rel="noopener" href="${esc(wa(a))}">WhatsApp</a></div></div>`;
+      <div class="botones"><button class="detalle">${miClaveDe(a)?ico("editar")+"Editar / Ficha":"Ver ficha"}</button><button class="enmapa">${ico("pin")}Mapa</button><a class="btn btn-wa" target="_blank" rel="noopener" href="${esc(wa(a))}">WhatsApp</a></div></div>`;
     t.querySelector(".detalle").onclick=()=>ver(a);
     t.querySelector(".enmapa").onclick=()=>{vista(false);mapa.jumpTo({center:[a.lng,a.lat],zoom:16})};
     frag.append(t);
@@ -443,7 +449,7 @@ async function ver(a){
   <p><b>Sexo:</b> ${esc(a.sexo)} · <b>Tamaño:</b> ${esc(a.tamano)}<br><b>${busca?"Se perdió en":"Encontrado en"}:</b> ${esc(a.domicilio)}<br><b>Fecha:</b> ${fechaLinda(esc(a.fecha))}<br><b>${busca?"Lo busca":"Contacto"}:</b> ${esc(a.nombre)}</p>
   ${lugar?`<h3>Lugar</h3><div class="galeria">${lugar}</div>`:""}
   ${editor}
-  <div class="acciones ficha-acc"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.lat+","+a.lng)}">${ico("pin")} Cómo llegar</a><a class="btn" href="tel:+${tel}">Llamar</a><a class="btn principal" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${msg}">WhatsApp</a></div>`;
+  <div class="acciones ficha-acc"><a class="btn btn-llamar" href="tel:+${tel}">Llamar</a><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${msg}">WhatsApp</a><a class="btn btn-ruta" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.lat+","+a.lng)}">${ico("pin")} Cómo llegar</a></div>`;
   if(clave){
     $("#btnEditEstado").onclick=async()=>{
       const btn=$("#btnEditEstado"),nuevo=$("#editEstado").value;
