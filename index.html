@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; img-src 'self' data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; connect-src 'self' data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; font-src https://*.openfreemap.org https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
 <title>KiMa</title>
-<link rel="icon" type="image/svg+xml" href="iconos/logo.svg?v=4">
-<link rel="manifest" href="manifest.webmanifest?v=4">
-<link rel="apple-touch-icon" href="iconos/app-192.png?v=4">
+<link rel="icon" type="image/svg+xml" href="iconos/logo.svg?v=6">
+<link rel="manifest" href="manifest.webmanifest?v=6">
+<link rel="apple-touch-icon" href="iconos/app-192.png?v=6">
 <meta name="theme-color" content="#ffffff">
 <!-- MODO OSCURO (desactivado temporalmente): <meta name="theme-color" content="#202124" media="(prefers-color-scheme: dark)"> -->
 <meta name="mobile-web-app-capable" content="yes">
@@ -226,7 +226,7 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 const CENTRO=[-26.1775,-58.1781],CENTRO_ML=[-58.1781,-26.1775];
 // Íconos SVG minimalistas (archivos individuales en la carpeta iconos/).
 const ICONS=new Set(["huella","huella-aviso","lupa","alerta","casa","refugio","check","perro","gato","calendario","mapa","feed","lista","mas","pin","sol","luna","editar","aviso","reloj","ojo","recargar","mensaje","cerrar"]);
-const ico=k=>ICONS.has(k)?`<span class="ico" style="--i:url('iconos/${k}.svg?v=5')" aria-hidden="true"></span>`:"";
+const ico=k=>ICONS.has(k)?`<span class="ico" style="--i:url('iconos/${k}.svg?v=6')" aria-hidden="true"></span>`:"";
 document.querySelectorAll("[data-ico]").forEach(el=>el.insertAdjacentHTML("afterbegin",ico(el.dataset.ico)));
 
 // color, ícono y color del texto de cada estado
