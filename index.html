@@ -98,7 +98,7 @@ dialog::-webkit-scrollbar{width:6px}
 dialog::-webkit-scrollbar-track{background:transparent;margin:18px 0}
 dialog::-webkit-scrollbar-thumb{background:var(--borde);border-radius:99px}
 dialog::-webkit-scrollbar-button{display:none}
-dialog h2{font-weight:400;font-size:1.35rem;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+dialog h2{font-weight:bold;font-size:1.38rem;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 dialog::backdrop{background:#0009}
 .dlg-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
 .cerrar{flex:none;border:0;width:36px;height:36px;padding:0;border-radius:50%;background:var(--suave);color:var(--texto);display:grid;place-items:center}
@@ -443,7 +443,7 @@ async function ver(a){
     <select id="editEstado" aria-label="Nuevo estado">${opcionesEstado(a.estado).map(e=>`<option${e===a.estado?" selected":""}>${e}</option>`).join("")}</select>
     <button type="button" class="principal" id="btnEditEstado">Guardar estado</button>
     <p class="ok" id="okEditEstado" hidden>${ico("check")} Estado actualizado.</p></div>`:"";
-  $("#ficha").innerHTML=`<div class="dlg-top"><h2>${esc(a.especie)} ${etiqueta(a)}</h2><button type="button" class="cerrar" onclick="ficha.close()" aria-label="Cerrar">${ico("cerrar")}</button></div>
+  $("#ficha").innerHTML=`<div class="dlg-top"><h2><strong>${esc(a.especie)}</strong> ${etiqueta(a)}</h2><button type="button" class="cerrar" onclick="ficha.close()" aria-label="Cerrar">${ico("cerrar")}</button></div>
   ${fotosA?`<div class="galeria">${fotosA}</div>`:""}
   ${confirmado(a)}<p>${esc(a.descripcion)}</p>
   <p><b>Sexo:</b> ${esc(a.sexo)} · <b>Tamaño:</b> ${esc(a.tamano)}<br><b>${busca?"Se perdió en":"Encontrado en"}:</b> ${esc(a.domicilio)}<br><b>Fecha:</b> ${fechaLinda(esc(a.fecha))}<br><b>${busca?"Lo busca":"Contacto"}:</b> ${esc(a.nombre)}</p>
