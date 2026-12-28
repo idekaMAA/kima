@@ -3,9 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://cdn.jsdelivr.net; worker-src blob:; child-src blob:; img-src 'self' data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; connect-src 'self' data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; font-src https://*.openfreemap.org; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; img-src 'self' data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; connect-src 'self' data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; font-src https://*.openfreemap.org; base-uri 'none'; form-action 'none'">
 <title>Rescate Animal Formosa</title>
 <link rel="icon" type="image/svg+xml" href="iconos/logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="iconos/app-192.png">
+<meta name="theme-color" content="#1a73e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#202124" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rescate Animal">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.3.0/dist/maplibre-gl.css" crossorigin="anonymous">
 <style>
 /* Claro: limpio y suave, como Google Maps. Oscuro: gris carbón con acento celeste. */
@@ -127,7 +134,7 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 <dialog id="mios">
   <h2>Mis reportes</h2>
   <div id="misLista"></div>
-  <div class="acciones"><button type="button" id="fbMios" data-ico="mensaje">Sugerencias</button><button onclick="mios.close()">Cerrar</button></div>
+  <div class="acciones"><button type="button" id="btnInstalar" class="principal" hidden>Instalar app</button><button type="button" id="fbMios" data-ico="mensaje">Sugerencias</button><button onclick="mios.close()">Cerrar</button></div>
 </dialog>
 
 <dialog id="dlgFeedback">
@@ -430,7 +437,7 @@ async function ver(a){
   <p><b>Sexo:</b> ${esc(a.sexo)} · <b>Tamaño:</b> ${esc(a.tamano)}<br><b>${busca?"Se perdió en":"Encontrado en"}:</b> ${esc(a.domicilio)}<br><b>Fecha:</b> ${fechaLinda(esc(a.fecha))}<br><b>${busca?"Lo busca":"Contacto"}:</b> ${esc(a.nombre)}</p>
   ${lugar?`<h3>Lugar</h3><div class="galeria">${lugar}</div>`:""}
   ${editor}
-  <div class="acciones"><button onclick="ficha.close()">Cerrar</button><a class="btn" href="tel:+${tel}">Llamar</a><a class="btn principal" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${msg}">WhatsApp</a></div>`;
+  <div class="acciones"><button onclick="ficha.close()">Cerrar</button><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.lat+","+a.lng)}">${ico("pin")} Cómo llegar</a><a class="btn" href="tel:+${tel}">Llamar</a><a class="btn principal" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${msg}">WhatsApp</a></div>`;
   if(clave){
     $("#btnEditEstado").onclick=async()=>{
       const btn=$("#btnEditEstado"),nuevo=$("#editEstado").value;
@@ -572,6 +579,12 @@ $("#formFeedback").onsubmit=async e=>{
   }catch(x){console.error(x);$("#fbError").textContent="No se pudo enviar. Probá de nuevo en un rato."}
   finally{$("#fbEnviar").disabled=false;$("#fbEnviar").textContent="Enviar"}
 };
+// PWA: registra el Service Worker y habilita el botón "Instalar app".
+if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(()=>{});
+let promptInstalar=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptInstalar=e;$("#btnInstalar").hidden=false});
+addEventListener("appinstalled",()=>{promptInstalar=null;$("#btnInstalar").hidden=true});
+$("#btnInstalar").onclick=async()=>{if(!promptInstalar)return;promptInstalar.prompt();await promptInstalar.userChoice;promptInstalar=null;$("#btnInstalar").hidden=true};
 cargar().then(avisos).then(()=>{if(r)verMios()});
 </script>
 </body>
