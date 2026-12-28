@@ -49,4 +49,4 @@ Para activarlo (una sola vez), ejecutá el último bloque de `supabase.sql` ("Fe
 - **Leyes de UX aplicadas:** **Fitts** (botones clave abajo al alcance del pulgar), **Hick** (sin registro ni cuentas; 2 opciones simples al publicar), **Jakob** (patrones familiares de Google Maps y WhatsApp) y **accesibilidad visual** (color + ícono + texto en cada estado).
 
 ## Documentación completa
-Ver `DOCUMENTACION.docx` (y los diagramas en `docs/diagramas/`): incluye requisitos funcionales y no funcionales, flujo principal, tabla de decisión, DC, DFD, diccionario de datos, tabla de eventos, DER, tabla de atributos, casos de uso, historial de commits, límites de GitHub Pages vs. Supabase y decisiones de diseño/UX.
+Ver `DOCUMENTACION.docx` (y los diagramas en `docs/diagramas/`): incluye requisitos funcionales y no funcionales, flujo principal, tabla de decisión, DC, DFD, diccionario de datos, tabla de eventos, DER, tabla de atributos, casos de uso, diagrama de clases (UML), historial de commits, límites de GitHub Pages vs. Supabase y decisiones de diseño/UX.
