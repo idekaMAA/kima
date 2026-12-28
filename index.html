@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://cdn.jsdelivr.net; worker-src blob:; child-src blob:; img-src 'self' data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; connect-src 'self' data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; font-src https://*.openfreemap.org; base-uri 'none'; form-action 'none'">
 <title>Rescate Animal Formosa</title>
+<link rel="icon" type="image/svg+xml" href="iconos/logo.svg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.3.0/dist/maplibre-gl.css" crossorigin="anonymous">
 <style>
 /* Claro: limpio y suave, como Google Maps. Oscuro: gris carbón con acento celeste. */
@@ -170,7 +171,7 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
 <script>
 const CENTRO=[-26.1775,-58.1781],CENTRO_ML=[-58.1781,-26.1775];
 // Íconos SVG minimalistas (archivos individuales en la carpeta iconos/).
-const ICONS=new Set(["huella","lupa","alerta","casa","refugio","check","perro","gato","calendario","mapa","feed","lista","mas","pin","sol","luna","editar","aviso","reloj","ojo","recargar"]);
+const ICONS=new Set(["huella","huella-aviso","lupa","alerta","casa","refugio","check","perro","gato","calendario","mapa","feed","lista","mas","pin","sol","luna","editar","aviso","reloj","ojo","recargar"]);
 const ico=k=>ICONS.has(k)?`<span class="ico" style="--i:url('iconos/${k}.svg')" aria-hidden="true"></span>`:"";
 document.querySelectorAll("[data-ico]").forEach(el=>el.insertAdjacentHTML("afterbegin",ico(el.dataset.ico)));
 
@@ -221,7 +222,7 @@ function chips(id,grupo,opciones){
 }
 chips("#cEstado","estado",[["","Todos"],...Object.entries(ESTADOS).map(([e,v])=>[e,e,v.color,v.icono])]);
 chips("#cEspecie","especie",[["","Todas las especies"],["Perro","Perros","","perro"],["Gato","Gatos","","gato"],["Otro","Otros","","huella"]]);
-function aviso(t,k=""){const a=$("#aviso");a.innerHTML=(k?ico(k)+" ":"")+esc(t);a.hidden=false}
+function aviso(t,k=""){const a=$("#aviso");a.innerHTML=(k?ico(k)+" ":"")+esc(t);a.hidden=false;$(".busca .logo").innerHTML=ico("huella-aviso")}
 const demo={
   leer(){try{return JSON.parse(localStorage.getItem("rescates3"))||ejemplos()}catch{return ejemplos()}},
   guardar(l){localStorage.setItem("rescates3",JSON.stringify(l))}
