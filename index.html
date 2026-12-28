@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://cdn.jsdelivr.net; worker-src blob:; child-src blob:; img-src 'self' data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; connect-src data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; font-src https://*.openfreemap.org; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://cdn.jsdelivr.net; worker-src blob:; child-src blob:; img-src 'self' data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; connect-src 'self' data: blob: https://*.openfreemap.org https://crwtfnfhaimetalknuty.supabase.co; font-src https://*.openfreemap.org; base-uri 'none'; form-action 'none'">
 <title>Rescate Animal Formosa</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.3.0/dist/maplibre-gl.css" crossorigin="anonymous">
 <style>
@@ -36,6 +36,9 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .chip i{width:10px;height:10px;border-radius:50%}
 .chip[aria-pressed=true]{background:var(--suave);color:var(--acento)}
 #aviso{background:var(--nota);border-radius:12px;padding:8px 14px;font-size:.82rem;box-shadow:var(--sombra)}
+#actualizacion{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--panel);border:1.5px solid var(--acento);border-radius:14px;padding:8px 12px;font-size:.84rem;box-shadow:var(--sombra)}
+.act-acciones{display:flex;gap:6px;flex-wrap:wrap}
+#actualizacion button{padding:6px 12px;font-size:.82rem;display:inline-flex;align-items:center;gap:5px}
 #vistas{flex:1;min-height:0;position:relative}
 #mapa,#lista{position:absolute;inset:0}
 #mapa,#mini{background:var(--fondo)}
@@ -98,6 +101,13 @@ label{display:block;margin-top:12px;font-weight:500;font-size:.9rem}
   <div class="chips" id="cEstado" aria-label="Filtrar por estado"></div>
   <div class="chips" id="cEspecie" aria-label="Filtrar por especie"><label class="chip fecha" data-ico="calendario">Desde <input type="date" id="fDesde"></label></div>
   <div id="aviso" hidden></div>
+  <div id="actualizacion" role="status" hidden>
+    <span>Hay una actualización disponible. Recargá la pestaña para ver los cambios.</span>
+    <div class="act-acciones">
+      <button type="button" class="principal" id="recargar" data-ico="recargar">Recargar ahora</button>
+      <button type="button" id="cerrarAct">Ahora no</button>
+    </div>
+  </div>
 </div>
   <div id="mapa"></div>
   <main id="lista" hidden></main>
@@ -176,7 +186,8 @@ const ICONS={
   editar:'<path d="M15.5 4.5 19.5 8.5 8 20H4v-4z"/>',
   aviso:'<path d="M12 3.5 21 19.5H3z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/>',
   reloj:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  ojo:'<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>'
+  ojo:'<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>',
+  recargar:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>'
 };
 const ico=k=>ICONS[k]?`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`:"";
 document.querySelectorAll("[data-ico]").forEach(el=>el.insertAdjacentHTML("afterbegin",ico(el.dataset.ico)));
@@ -526,6 +537,27 @@ const r=new URLSearchParams(location.search).get("r");
 if(r&&/^[0-9a-f-]{36}$/i.test(r)&&!misLeer().some(m=>m.clave===r))misGuardar([...misLeer(),{clave:r}]);
 // la clave no queda a la vista en la barra de direcciones
 if(r)history.replaceState(null,"",location.pathname+(DEMO?"?demo":""));
+// Detecta nuevas versiones publicadas y ofrece recargar la pestaña automáticamente.
+let firmaInicial=null,timerAct=null;
+async function firmaPagina(){
+  const res=await fetch(location.pathname,{cache:"no-store"});
+  if(!res.ok)return null;
+  return res.headers.get("etag")||res.headers.get("last-modified")||await res.text();
+}
+async function revisarActualizacion(){
+  if(location.protocol==="file:")return;
+  try{
+    const f=await firmaPagina();
+    if(!f)return;
+    if(firmaInicial===null){firmaInicial=f;return}
+    if(f!==firmaInicial){clearInterval(timerAct);$("#actualizacion").hidden=false}
+  }catch{}
+}
+$("#recargar").onclick=()=>location.reload();
+$("#cerrarAct").onclick=()=>{$("#actualizacion").hidden=true};
+revisarActualizacion();
+timerAct=setInterval(revisarActualizacion,120000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")revisarActualizacion()});
 cargar().then(avisos).then(()=>{if(r)verMios()});
 </script>
 </body>
